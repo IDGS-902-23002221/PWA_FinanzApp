@@ -16,6 +16,8 @@ from app.models import (
     Usuario,
 )
 from app.services import notificacion_service
+from app.utils.validacion import entero_parametro
+
 TIPOS = {"INGRESO", "GASTO"}
 METODOS_PAGO = {"EFECTIVO", "TARJETA", "TRANSFERENCIA"}
 
@@ -118,9 +120,13 @@ def listar(
 
     if sin_periodo:
         # Movimientos que no caen en ningún periodo definido de la cartera.
-        periodos = db.session.execute(
-            db.select(Periodo).where(Periodo.carteraId == id_cartera)
-        ).scalars().all()
+        periodos = (
+            db.session.execute(
+                db.select(Periodo).where(Periodo.carteraId == id_cartera)
+            )
+            .scalars()
+            .all()
+        )
         if periodos:
             dentro_de_periodo = [
                 and_(
@@ -180,8 +186,7 @@ def listar(
             }, 400
         if inicio:
             filtros.append(
-                Transaccion.fechaTransaccion
-                >= datetime.combine(inicio, time.min)
+                Transaccion.fechaTransaccion >= datetime.combine(inicio, time.min)
             )
         if fin:
             filtros.append(
@@ -592,13 +597,3 @@ def _serializar_listado(transaccion, autor, categoria):
         "nombre": f"{autor.nombreUsuario} {autor.apaterno or ''}".strip(),
     }
     return datos
-
-
-def entero_parametro(nombre, valor, minimo, maximo=None):
-    try:
-        numero = int(valor)
-    except (TypeError, ValueError):
-        return None, f"El parámetro {nombre} debe ser un número entero."
-    if numero < minimo or (maximo is not None and numero > maximo):
-        return None, f"El parámetro {nombre} está fuera de rango."
-    return numero, None

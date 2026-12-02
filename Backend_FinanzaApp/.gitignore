@@ -24,3 +24,11 @@ postman/
 
 # Pruebas y cobertura
 .pytest_cache/
+
+# Variables de entorno locales (no versionar secretos)
+.env.*
+!.env.example
+
+# Salidas de monitoreo y reportes
+metricas/
+reportes/

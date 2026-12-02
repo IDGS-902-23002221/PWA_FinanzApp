@@ -1,7 +1,6 @@
 import calendar
 import math
 from datetime import date, datetime, time, timedelta, timezone
-from decimal import Decimal
 
 from flask_jwt_extended import current_user
 from sqlalchemy import func
@@ -15,7 +14,6 @@ from app.models import (
     Transaccion,
 )
 from app.services.transaccion_service import (
-    entero_parametro,
     serializar_transaccion,
     validar_monto,
 )
@@ -122,10 +120,10 @@ def crear(datos):
 
 
 def listar(cartera_id=None, estado=None, pagina="1", por_pagina="20"):
-    pagina, error = entero_parametro("pagina", pagina, 1)
+    pagina, error = validacion.entero_parametro("pagina", pagina, 1)
     if error:
         return {"ok": False, "mensaje": error}, 400
-    por_pagina, error = entero_parametro("porPagina", por_pagina, 1, 100)
+    por_pagina, error = validacion.entero_parametro("porPagina", por_pagina, 1, 100)
     if error:
         return {"ok": False, "mensaje": error}, 400
 
@@ -139,7 +137,7 @@ def listar(cartera_id=None, estado=None, pagina="1", por_pagina="20"):
     ]
 
     if cartera_id:
-        cartera_id, error = entero_parametro("carteraId", cartera_id, 1)
+        cartera_id, error = validacion.entero_parametro("carteraId", cartera_id, 1)
         if error:
             return {"ok": False, "mensaje": error}, 400
         try:
@@ -185,9 +183,7 @@ def listar(cartera_id=None, estado=None, pagina="1", por_pagina="20"):
             .scalars()
             .all()
         )
-        ultimas = _ultimas_ejecuciones(
-            [pago.idPagoRecurrente for pago in filas]
-        )
+        ultimas = _ultimas_ejecuciones([pago.idPagoRecurrente for pago in filas])
     except SQLAlchemyError:
         db.session.rollback()
         return {
@@ -200,8 +196,7 @@ def listar(cartera_id=None, estado=None, pagina="1", por_pagina="20"):
         "ok": True,
         "data": {
             "pagos": [
-                _serializar(pago, ultimas.get(pago.idPagoRecurrente))
-                for pago in filas
+                _serializar(pago, ultimas.get(pago.idPagoRecurrente)) for pago in filas
             ],
             "paginacion": {
                 "pagina": pagina,
@@ -428,8 +423,8 @@ def _validar(datos, pago=None):
         frecuencia = frecuencia.strip().upper()
         if frecuencia not in FRECUENCIAS:
             return None, (
-            "La frecuencia debe ser DIARIO, SEMANAL, QUINCENAL, MENSUAL o ANUAL."
-        )
+                "La frecuencia debe ser DIARIO, SEMANAL, QUINCENAL, MENSUAL o ANUAL."
+            )
         cambios["frecuencia"] = frecuencia
 
     if "fechaInicio" in datos or pago is None:

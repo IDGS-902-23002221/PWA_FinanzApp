@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 from flask_jwt_extended import current_user
 from sqlalchemy.exc import SQLAlchemyError
@@ -7,7 +7,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.extensions import db
 from app.models import Cartera, Invitacion, MiembroCartera, Usuario
 from app.services import email_service
-from app.utils import validacion
+from app.utils import seguridad, validacion
+from app.utils.serializers import iniciales
 
 ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 DIAS_VIGENCIA = 7
@@ -51,14 +52,18 @@ def generar(id_cartera, correo=None):
             ),
         }, 409
 
-    ahora = _ahora()
+    ahora = seguridad.ahora_utc()
     try:
-        activas = db.session.execute(
-            db.select(Invitacion).where(
-                Invitacion.carteraId == id_cartera,
-                Invitacion.estado == "ACTIVA",
+        activas = (
+            db.session.execute(
+                db.select(Invitacion).where(
+                    Invitacion.carteraId == id_cartera,
+                    Invitacion.estado == "ACTIVA",
+                )
             )
-        ).scalars().all()
+            .scalars()
+            .all()
+        )
         for invitacion in activas:
             invitacion.estado = "REVOCADA"
             invitacion.fechaRevocacion = ahora
@@ -115,21 +120,22 @@ def consultar(id_cartera):
     if membresia.rol != "ADMIN":
         return {
             "ok": False,
-            "mensaje": (
-                "Solo el propietario o administrador puede ver la "
-                "invitación."
-            ),
+            "mensaje": ("Solo el propietario o administrador puede ver la invitación."),
         }, 403
 
     try:
-        invitacion = db.session.execute(
-            db.select(Invitacion)
-            .where(
-                Invitacion.carteraId == id_cartera,
-                Invitacion.estado == "ACTIVA",
+        invitacion = (
+            db.session.execute(
+                db.select(Invitacion)
+                .where(
+                    Invitacion.carteraId == id_cartera,
+                    Invitacion.estado == "ACTIVA",
+                )
+                .order_by(Invitacion.fechaCreacion.desc())
             )
-            .order_by(Invitacion.fechaCreacion.desc())
-        ).scalars().first()
+            .scalars()
+            .first()
+        )
 
         filas = db.session.execute(
             db.select(MiembroCartera, Usuario)
@@ -150,17 +156,14 @@ def consultar(id_cartera):
     return {
         "ok": True,
         "data": {
-            "invitacion": (
-                _serializar_invitacion(invitacion) if invitacion else None
-            ),
+            "invitacion": (_serializar_invitacion(invitacion) if invitacion else None),
             "ingresos": [
                 {
                     "idUsuario": usuario.idUsuario,
                     "nombre": (
-                        f"{usuario.nombreUsuario} "
-                        f"{usuario.apaterno or ''}"
+                        f"{usuario.nombreUsuario} {usuario.apaterno or ''}"
                     ).strip(),
-                    "iniciales": _iniciales(usuario),
+                    "iniciales": iniciales(usuario),
                     "fechaUnion": membresia_miembro.fechaUnion.isoformat(),
                 }
                 for membresia_miembro, usuario in filas
@@ -197,7 +200,7 @@ def unirse(codigo):
             "mensaje": "La invitación ya no está vigente.",
         }, 409
 
-    ahora = _ahora()
+    ahora = seguridad.ahora_utc()
     if invitacion.fechaExpiracion <= ahora:
         return {"ok": False, "mensaje": "La invitación expiró."}, 409
 
@@ -264,9 +267,7 @@ def _generar_codigo():
     for _ in range(5):
         codigo = "".join(secrets.choice(ALFABETO) for _ in range(8))
         existe = db.session.execute(
-            db.select(Invitacion.idInvitacion).where(
-                Invitacion.codigoHash == codigo
-            )
+            db.select(Invitacion.idInvitacion).where(Invitacion.codigoHash == codigo)
         ).first()
         if not existe:
             return codigo
@@ -293,16 +294,5 @@ def _serializar_invitacion(invitacion):
         "fechaCreacion": invitacion.fechaCreacion.isoformat(),
         "fechaExpiracion": invitacion.fechaExpiracion.isoformat(),
         "estado": invitacion.estado,
-        "expirada": invitacion.fechaExpiracion <= _ahora(),
+        "expirada": invitacion.fechaExpiracion <= seguridad.ahora_utc(),
     }
-
-
-def _iniciales(usuario):
-    return (
-        f"{(usuario.nombreUsuario or ' ')[0]}"
-        f"{(usuario.apaterno or ' ')[0]}"
-    ).upper()
-
-
-def _ahora():
-    return datetime.now(timezone.utc).replace(tzinfo=None)

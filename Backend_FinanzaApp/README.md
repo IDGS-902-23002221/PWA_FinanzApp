@@ -6,7 +6,7 @@ API oficial de FinanzApp.
 
 - **Python 3.13** + **Flask con Blueprints** (un blueprint por dominio).
 - **SQL Server** como base de datos (SQLAlchemy + `pyodbc`).
-- **Cloudinary** para archivos e imágenes (nunca guardar binarios en el repo ni en la BD).
+- **Azure Communication Services Email** para correo transaccional.
 
 ## Estructura sugerida
 
@@ -14,7 +14,7 @@ API oficial de FinanzApp.
 Backend_FinanzaApp/
 ├── app/
 │   ├── __init__.py          # create_app() y registro de blueprints
-│   ├── extensions.py        # db (SQL Server), cloudinary, jwt
+│   ├── extensions.py        # db (SQL Server), jwt
 │   ├── routes/              # endpoints delgados: request → servicio → jsonify
 │   ├── services/            # lógica de negocio (auth_service, cartera_service)
 │   ├── utils/               # seguridad, validacion, respuestas, serializers
@@ -22,7 +22,7 @@ Backend_FinanzaApp/
 ├── config.py
 ├── run.py
 ├── requirements.txt
-└── .env.example
+└── .env                     # no se versiona
 ```
 
 ## Capas
@@ -41,7 +41,7 @@ pip install -r requirements.txt
 flask --app run.py run --debug
 ```
 
-Variables de entorno en `.env` (nunca al repo): cadena de conexión de SQL Server y credenciales de Cloudinary.
+Variables de entorno en `.env` (nunca al repo): cadena de conexión de SQL Server, secretos JWT y credenciales de Azure Email.
 
 > **macOS con ODBC Driver 18:** si al conectar aparece `OpenSSL library could not be loaded`, instala OpenSSL y arranca indicando su ruta:
 >

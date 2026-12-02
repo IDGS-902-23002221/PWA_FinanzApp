@@ -5,6 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import create_app
 from app.services import cartera_detalle_service
+from app.utils.serializers import iniciales
 
 
 def test_detalle_cartera_requiere_token():
@@ -34,7 +35,30 @@ def test_iniciales_colaborador():
         nombreUsuario = "Vanesa"
         apaterno = "Rea"
 
-    assert cartera_detalle_service._iniciales(UsuarioFalso()) == "VR"
+    assert iniciales(UsuarioFalso()) == "VR"
+
+
+def test_colaboradores_reutiliza_filas_cargadas():
+    class UsuarioFalso:
+        idUsuario = 7
+        nombreUsuario = "Vanesa"
+        apaterno = "Rea"
+
+    class MiembroFalso:
+        rol = "CONTRIBUYENTE"
+
+    esperado = [
+        {
+            "idUsuario": 7,
+            "nombre": "Vanesa Rea",
+            "iniciales": "VR",
+            "rol": "COLABORADOR",
+        }
+    ]
+    assert (
+        cartera_detalle_service.colaboradores(1, [(MiembroFalso(), UsuarioFalso())])
+        == esperado
+    )
 
 
 def test_rango_vacio_es_none():

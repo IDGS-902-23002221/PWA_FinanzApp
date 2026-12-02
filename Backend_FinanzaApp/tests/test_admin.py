@@ -285,20 +285,6 @@ def test_trabajador_no_crea_trabajadores(monkeypatch):
     assert payload["ok"] is False
 
 
-def test_solo_admin_edita_trabajadores(monkeypatch):
-    _como(monkeypatch, "TRABAJADOR")
-    payload, status = admin_service.editar_trabajador(7, {})
-    assert status == 403
-    assert payload["ok"] is False
-
-
-def test_solo_admin_elimina_trabajadores(monkeypatch):
-    _como(monkeypatch, "CLIENTE")
-    payload, status = admin_service.eliminar_trabajador(7)
-    assert status == 403
-    assert payload["ok"] is False
-
-
 def test_editar_trabajador_inexistente_devuelve_404(monkeypatch):
     _como(monkeypatch, "ADMIN")
     monkeypatch.setattr(
@@ -491,9 +477,7 @@ def test_solo_admin_elimina_trabajadores(monkeypatch):
 def test_editar_trabajador_actualiza_datos(monkeypatch):
     _como(monkeypatch, "ADMIN")
     trabajador = _trabajador(7, "Ana", "Ruiz", "vieja@finanzapp.com")
-    monkeypatch.setattr(
-        admin_service.db, "session", SesionTrabajadorFalsa(trabajador)
-    )
+    monkeypatch.setattr(admin_service.db, "session", SesionTrabajadorFalsa(trabajador))
 
     payload, status = admin_service.editar_trabajador(7, _datos_trabajador())
 

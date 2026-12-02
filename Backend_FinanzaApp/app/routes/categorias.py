@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from app.services import categoria_service
+from app.utils.respuestas import error
 
 categorias_bp = Blueprint("categorias", __name__)
 
@@ -21,9 +22,6 @@ def listar(idCartera):
 def crear(idCartera):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
-        return (
-            jsonify({"ok": False, "mensaje": "El cuerpo debe ser un objeto JSON"}),
-            400,
-        )
+        return error("El cuerpo debe ser un objeto JSON.")
     payload, status = categoria_service.crear(idCartera, datos)
     return jsonify(payload), status

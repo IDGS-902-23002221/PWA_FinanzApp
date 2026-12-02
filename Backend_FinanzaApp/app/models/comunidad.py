@@ -29,6 +29,7 @@ class Notificacion(db.Model):
     fechaCreacion = db.Column(
         DATETIME2, nullable=False, server_default=db.func.sysutcdatetime()
     )
+    fechaLectura = db.Column(DATETIME2)
 
 
 class ComentarioLanding(db.Model):

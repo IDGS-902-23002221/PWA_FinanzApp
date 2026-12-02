@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from app.services import transaccion_service
+from app.utils.respuestas import error
 
 transacciones_bp = Blueprint("transacciones", __name__)
 
@@ -26,10 +27,7 @@ def listar(idCartera):
 def crear(idCartera):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
-        return (
-            jsonify({"ok": False, "mensaje": "El cuerpo debe ser un objeto JSON"}),
-            400,
-        )
+        return error("El cuerpo debe ser un objeto JSON.")
     payload, status = transaccion_service.crear(idCartera, datos)
     return jsonify(payload), status
 
@@ -39,10 +37,7 @@ def crear(idCartera):
 def actualizar(idTransaccion):
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
-        return (
-            jsonify({"ok": False, "mensaje": "El cuerpo debe ser un objeto JSON"}),
-            400,
-        )
+        return error("El cuerpo debe ser un objeto JSON.")
     payload, status = transaccion_service.actualizar(idTransaccion, datos)
     return jsonify(payload), status
 

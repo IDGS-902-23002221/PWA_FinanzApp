@@ -82,10 +82,10 @@ def listar_trabajadores(pagina="1", por_pagina="20"):
             "mensaje": "Solo el personal de soporte puede consultar trabajadores.",
         }, 403
 
-    pagina, error = _entero("pagina", pagina, 1)
+    pagina, error = validacion.entero_parametro("pagina", pagina, 1)
     if error:
         return {"ok": False, "mensaje": error}, 400
-    por_pagina, error = _entero("porPagina", por_pagina, 1, 100)
+    por_pagina, error = validacion.entero_parametro("porPagina", por_pagina, 1, 100)
     if error:
         return {"ok": False, "mensaje": error}, 400
 
@@ -338,19 +338,6 @@ def _tickets_actuales(ids_trabajadores):
             {"idTicket": id_ticket, "asunto": asunto, "estado": estado}
         )
     return por_trabajador
-
-
-def _entero(nombre, valor, minimo, maximo=None):
-    try:
-        numero = int(valor)
-    except (TypeError, ValueError):
-        return None, f"El parámetro {nombre} debe ser un número entero."
-    if numero < minimo or (maximo is not None and numero > maximo):
-        rango = (
-            f"entre {minimo} y {maximo}" if maximo is not None else f"mínimo {minimo}"
-        )
-        return None, f"El parámetro {nombre} debe estar {rango}."
-    return numero, None
 
 
 def _conteo_usuarios(rol):

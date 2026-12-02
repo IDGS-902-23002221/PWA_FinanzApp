@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from app.services import invitacion_service
+from app.utils.respuestas import error
 
 invitaciones_bp = Blueprint("invitaciones", __name__)
 
@@ -26,9 +27,6 @@ def consultar(idCartera):
 def unirse():
     datos = request.get_json(silent=True)
     if not isinstance(datos, dict):
-        return (
-            jsonify({"ok": False, "mensaje": "El cuerpo debe ser un objeto JSON"}),
-            400,
-        )
+        return error("El cuerpo debe ser un objeto JSON.")
     payload, status = invitacion_service.unirse(datos.get("codigo"))
     return jsonify(payload), status

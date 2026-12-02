@@ -1,6 +1,6 @@
-from datetime import date, datetime, timezone
-from decimal import Decimal
 from calendar import monthrange
+from datetime import date
+from decimal import Decimal
 
 from flask_jwt_extended import current_user
 from sqlalchemy import func
@@ -17,14 +17,8 @@ from app.models import (
     Transaccion,
     Usuario,
 )
-from app.utils import validacion
-from app.utils.serializers import (
-    MAPA_TIPO_BD,
-    rol_api,
-    serializar_cartera,
-    tipo_api,
-    tipo_bd,
-)
+from app.utils import seguridad, validacion
+from app.utils.serializers import serializar_cartera, tipo_bd
 
 TIPOS_ENTRADA = {"HOGAR", "VIAJE", "EVENTO", "OTRO", "OTRA"}
 ESTADOS_CARTERA = {"ACTIVA", "ARCHIVADA", "FINALIZADA"}
@@ -185,9 +179,9 @@ def crear(datos):
 
 
 def editar(id_cartera, datos):
-    fila = _membresia(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia(id_cartera)
+    if error:
+        return error
 
     membresia, cartera = fila
     if membresia.rol != "ADMIN":
@@ -230,9 +224,9 @@ def editar(id_cartera, datos):
 
 
 def inactivar(id_cartera):
-    fila = _membresia(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia(id_cartera)
+    if error:
+        return error
 
     membresia, cartera = fila
     if membresia.rol != "ADMIN":
@@ -253,7 +247,7 @@ def inactivar(id_cartera):
         return {"ok": False, "mensaje": "La cartera ya está inactiva."}, 409
 
     cartera.estado = "ARCHIVADA"
-    ahora = _ahora()
+    ahora = seguridad.ahora_utc()
     try:
         activas = (
             db.session.execute(
@@ -284,9 +278,9 @@ def inactivar(id_cartera):
 
 
 def reactivar(id_cartera):
-    fila = _membresia(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia(id_cartera)
+    if error:
+        return error
 
     membresia, cartera = fila
     if membresia.rol != "ADMIN":
@@ -324,9 +318,9 @@ def reactivar(id_cartera):
 
 
 def finalizar(id_cartera):
-    fila = _membresia(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia(id_cartera)
+    if error:
+        return error
 
     membresia, cartera = fila
     if membresia.rol != "ADMIN":
@@ -355,7 +349,7 @@ def finalizar(id_cartera):
     try:
         balance = cartera_detalle_service.balance(id_cartera)
         cartera.estado = "FINALIZADA"
-        cartera.fechaCierre = _ahora()
+        cartera.fechaCierre = seguridad.ahora_utc()
         _notificar_cierre(cartera)
         db.session.commit()
     except SQLAlchemyError:
@@ -501,10 +495,6 @@ def _validar_edicion(datos, cartera):
     return cambios, None
 
 
-def _ahora():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
-
-
 def listar(estado="ACTIVA", tipo="", rol="", busqueda=""):
     estado = (estado or "ACTIVA").strip().upper()
     if estado not in ESTADOS_CARTERA:
@@ -611,36 +601,10 @@ def _con_balance(data, cartera, id_cartera):
     return data
 
 
-def obtener(id_cartera):
-    fila = _membresia(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
-    membresia, cartera = fila
-    try:
-        from app.services import cartera_detalle_service
-
-        detalle = cartera_detalle_service.resumen_y_series(cartera, None)
-        filas_miembros = cartera_detalle_service.miembros(id_cartera)
-        data = serializar_cartera(cartera, membresia.rol, _admin_en(filas_miembros))
-        data["colaboradores"] = cartera_detalle_service.colaboradores(
-            id_cartera, filas_miembros
-        )
-        data.update(detalle)
-        data = _con_balance(data, cartera, id_cartera)
-    except SQLAlchemyError:
-        db.session.rollback()
-        return {"ok": False, "mensaje": "No se pudo obtener la cartera."}, 503
-    return {
-        "ok": True,
-        "data": data,
-        "mensaje": "Cartera obtenida correctamente.",
-    }, 200
-
-
 def detalle(id_cartera, periodo_id=None, desde=None, hasta=None):
-    fila = _membresia(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia(id_cartera)
+    if error:
+        return error
     membresia, cartera = fila
     try:
         from app.services import cartera_detalle_service
@@ -669,8 +633,9 @@ def detalle(id_cartera, periodo_id=None, desde=None, hasta=None):
 
 
 def periodos(id_cartera):
-    if _membresia(id_cartera) is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    _, error = _membresia(id_cartera)
+    if error:
+        return error
     try:
         from app.services import cartera_detalle_service
 
@@ -689,7 +654,7 @@ def periodos(id_cartera):
 
 def _membresia(id_cartera):
     try:
-        return db.session.execute(
+        fila = db.session.execute(
             db.select(MiembroCartera, Cartera)
             .join(Cartera, Cartera.idCartera == MiembroCartera.carteraId)
             .where(
@@ -700,7 +665,14 @@ def _membresia(id_cartera):
         ).first()
     except SQLAlchemyError:
         db.session.rollback()
-        return None
+        return None, (
+            {"ok": False, "mensaje": "No se pudo validar la cartera."},
+            503,
+        )
+
+    if fila is None:
+        return None, ({"ok": False, "mensaje": "Cartera no encontrada."}, 404)
+    return fila, None
 
 
 def _admin(id_cartera):
@@ -722,13 +694,3 @@ def _admin_en(filas_miembros):
         if membresia.rol == "ADMIN":
             return usuario
     return None
-
-
-__all__ = [
-    "TIPOS_ENTRADA",
-    "ESTADOS_CARTERA",
-    "MAPA_ROL_BD",
-    "rol_api",
-    "tipo_api",
-    "MAPA_TIPO_BD",
-]
