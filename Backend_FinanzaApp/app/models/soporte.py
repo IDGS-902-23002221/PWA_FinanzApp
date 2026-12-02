@@ -13,6 +13,8 @@ class Ticket(db.Model):
             "fechaCreacion",
         ),
         db.Index("IX_TICKET_usuario_fecha", "usuarioId", "fechaCreacion"),
+        db.Index("IX_TICKET_estado_fecha", "estado", "fechaCreacion", "idTicket"),
+        db.Index("IX_TICKET_fecha", "fechaCreacion", "idTicket"),
         db.CheckConstraint(
             "LEN(LTRIM(RTRIM(asunto))) > 0", name="CK_TICKET_asunto"
         ),

@@ -41,6 +41,14 @@ class ComentarioLanding(db.Model):
             "estado IN ('PENDIENTE', 'ATENDIDO', 'ARCHIVADO')",
             name="CK_COMENTARIO_LANDING_estado",
         ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(nombre))) > 0",
+            name="CK_COMENTARIO_LANDING_nombre",
+        ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(comentario))) > 0",
+            name="CK_COMENTARIO_LANDING_comentario",
+        ),
     )
 
     idComentario = db.Column(db.Integer, primary_key=True)

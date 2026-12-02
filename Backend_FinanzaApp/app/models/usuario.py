@@ -1,11 +1,32 @@
-from sqlalchemy.dialects.mssql import DATETIME2
+from sqlalchemy.dialects.mssql import DATETIME2, VARBINARY
 
 from app.extensions import db
 
 
 class Usuario(db.Model):
     __tablename__ = "USUARIO"
-    __table_args__ = (db.UniqueConstraint("correo", name="UQ_USUARIO_correo"),)
+    __table_args__ = (
+        db.UniqueConstraint("correo", name="UQ_USUARIO_correo"),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(nombreUsuario))) > 0", name="CK_USUARIO_nombre"
+        ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(apaterno))) > 0", name="CK_USUARIO_apaterno"
+        ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(correo))) > 0 AND correo LIKE '%_@_%._%'",
+            name="CK_USUARIO_correo",
+        ),
+        db.CheckConstraint(
+            "estado IN ('ACTIVO', 'INACTIVO', 'ELIMINADO')",
+            name="CK_USUARIO_estado",
+        ),
+        db.CheckConstraint(
+            "rolGlobal IN ('CLIENTE', 'TRABAJADOR', 'ADMIN')",
+            name="CK_USUARIO_rolGlobal",
+        ),
+        db.Index("IX_USUARIO_rol_estado", "rolGlobal", "estado"),
+    )
 
     idUsuario = db.Column(db.Integer, primary_key=True)
     nombreUsuario = db.Column(db.Unicode(80), nullable=False)
@@ -67,13 +88,17 @@ class SesionUsuario(db.Model):
             mssql_where=db.text("fechaRevocacion IS NULL"),
         ),
         db.Index("IX_SESIONES_USUARIO_usuario", "usuarioId", "fechaExpiracion"),
+        db.CheckConstraint(
+            "fechaExpiracion > fechaCreacion",
+            name="CK_SESIONES_USUARIO_fechas",
+        ),
     )
 
     idSesion = db.Column(db.BigInteger, primary_key=True)
     usuarioId = db.Column(
         db.Integer, db.ForeignKey("USUARIO.idUsuario"), nullable=False
     )
-    hashRefreshToken = db.Column(db.LargeBinary(32), nullable=False)
+    hashRefreshToken = db.Column(VARBINARY(32), nullable=False)
     fechaCreacion = db.Column(
         DATETIME2, nullable=False, server_default=db.func.sysutcdatetime()
     )
@@ -88,13 +113,21 @@ class TokenRecuperacion(db.Model):
     __table_args__ = (
         db.UniqueConstraint("hashToken", name="UQ_TOKENS_RECUPERACION_hash"),
         db.Index("IX_TOKENS_RECUPERACION_usuario", "usuarioId", "fechaExpiracion"),
+        db.CheckConstraint(
+            "fechaExpiracion > fechaCreacion",
+            name="CK_TOKENS_RECUPERACION_fechas",
+        ),
+        db.CheckConstraint(
+            "fechaUso IS NULL OR fechaUso >= fechaCreacion",
+            name="CK_TOKENS_RECUPERACION_uso",
+        ),
     )
 
     idToken = db.Column(db.BigInteger, primary_key=True)
     usuarioId = db.Column(
         db.Integer, db.ForeignKey("USUARIO.idUsuario"), nullable=False
     )
-    hashToken = db.Column(db.LargeBinary(32), nullable=False)
+    hashToken = db.Column(VARBINARY(32), nullable=False)
     fechaCreacion = db.Column(
         DATETIME2, nullable=False, server_default=db.func.sysutcdatetime()
     )
