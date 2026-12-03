@@ -22,6 +22,7 @@ class Cartera(db.Model):
             "presupuestoInicial IS NULL OR presupuestoInicial >= 0",
             name="CK_CARTERA_presupuesto",
         ),
+        db.CheckConstraint("LEN(LTRIM(RTRIM(nombre))) > 0", name="CK_CARTERA_nombre"),
     )
 
     idCartera = db.Column(db.Integer, primary_key=True)
@@ -101,6 +102,14 @@ class Categoria(db.Model):
         db.CheckConstraint(
             "estado IN ('ACTIVA', 'INACTIVA')",
             name="CK_CATEGORIAS_estado",
+        ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(nombre))) > 0", name="CK_CATEGORIAS_nombre"
+        ),
+        db.CheckConstraint(
+            "tipoCartera IS NULL OR tipoCartera IN "
+            "('HOGAR', 'VIAJE', 'EVENTO', 'OTRA')",
+            name="CK_CATEGORIAS_tipo_cartera",
         ),
     )
 

@@ -15,6 +15,18 @@ class Transaccion(db.Model):
         db.Index("IX_TRANSACCIONES_categoria", "categoriaId"),
         db.Index("IX_TRANSACCIONES_usuario_fecha", "usuarioId", "fechaTransaccion"),
         db.Index("IX_TRANSACCIONES_cartera_estado", "carteraId", "estado"),
+        db.Index(
+            "IX_TRANSACCIONES_cartera_estado_categoria",
+            "carteraId",
+            "estado",
+            "categoriaId",
+        ),
+        db.Index(
+            "IX_TRANSACCIONES_cartera_estado_usuario",
+            "carteraId",
+            "estado",
+            "usuarioId",
+        ),
         db.CheckConstraint(
             "tipo IN ('INGRESO', 'GASTO')",
             name="CK_TRANSACCIONES_tipo",

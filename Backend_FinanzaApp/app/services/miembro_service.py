@@ -1,34 +1,30 @@
-from datetime import datetime, timezone
-
 from flask_jwt_extended import current_user
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.models import Cartera, MiembroCartera
 from app.services import notificacion_service
+from app.utils import seguridad
 
 
 def eliminar(id_cartera, id_usuario):
-    fila = _membresia_actual(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia_actual(id_cartera)
+    if error:
+        return error
 
     membresia, cartera = fila
     if membresia.rol != "ADMIN":
         return {
             "ok": False,
             "mensaje": (
-                "Solo el propietario o administrador puede eliminar "
-                "colaboradores."
+                "Solo el propietario o administrador puede eliminar colaboradores."
             ),
         }, 403
 
     if cartera.estado != "ACTIVA":
         return {
             "ok": False,
-            "mensaje": (
-                "Solo se pueden eliminar colaboradores de una cartera activa."
-            ),
+            "mensaje": ("Solo se pueden eliminar colaboradores de una cartera activa."),
         }, 409
 
     if id_usuario == current_user.idUsuario:
@@ -77,17 +73,16 @@ def eliminar(id_cartera, id_usuario):
 
 
 def salir(id_cartera):
-    fila = _membresia_actual(id_cartera)
-    if fila is None:
-        return {"ok": False, "mensaje": "Cartera no encontrada."}, 404
+    fila, error = _membresia_actual(id_cartera)
+    if error:
+        return error
 
     membresia, cartera = fila
     if membresia.rol == "ADMIN":
         return {
             "ok": False,
             "mensaje": (
-                "El propietario no puede salir de la cartera; debe delegar "
-                "o cerrarla."
+                "El propietario no puede salir de la cartera; debe delegar o cerrarla."
             ),
         }, 409
 
@@ -118,7 +113,7 @@ def salir(id_cartera):
 
 def _membresia_actual(id_cartera):
     try:
-        return db.session.execute(
+        fila = db.session.execute(
             db.select(MiembroCartera, Cartera)
             .join(Cartera, Cartera.idCartera == MiembroCartera.carteraId)
             .where(
@@ -129,9 +124,16 @@ def _membresia_actual(id_cartera):
         ).first()
     except SQLAlchemyError:
         db.session.rollback()
-        return None
+        return None, (
+            {"ok": False, "mensaje": "No se pudo validar la cartera."},
+            503,
+        )
+
+    if fila is None:
+        return None, ({"ok": False, "mensaje": "Cartera no encontrada."}, 404)
+    return fila, None
 
 
 def _dar_baja(membresia):
     membresia.estado = "BAJA"
-    membresia.fechaBaja = datetime.now(timezone.utc).replace(tzinfo=None)
+    membresia.fechaBaja = seguridad.ahora_utc()

@@ -30,7 +30,10 @@ def test_exportar_formato_no_soportado():
 
 
 def test_pdf_basico_valido():
-    pdf = reporte_service._pdf_bytes(["Reporte", "Linea de prueba"])
+    lienzo = reporte_service._LienzoPdf()
+    lienzo.texto(40, 60, "Reporte")
+    lienzo.sello_pies("FinanzApp")
+    pdf = lienzo.a_bytes()
     assert pdf.startswith(b"%PDF-1.4")
     assert pdf.rstrip().endswith(b"%%EOF")
 
@@ -102,9 +105,7 @@ def test_contexto_rechaza_tipo_de_otra_cartera(monkeypatch):
         lambda _cartera_id: [CarteraFalsa()],
     )
 
-    payload, status = reporte_service.vista_previa(
-        cartera_id="1", tipo="VIAJE"
-    )
+    payload, status = reporte_service.vista_previa(cartera_id="1", tipo="VIAJE")
 
     assert status == 400
     assert "tipo" in payload["mensaje"].lower()

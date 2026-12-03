@@ -1,18 +1,17 @@
-from datetime import datetime, timezone
-
 from flask_jwt_extended import current_user
 from sqlalchemy import func, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.models import MiembroCartera, Notificacion, PreferenciaUsuario
+from app.utils import seguridad, validacion
 
 COLUMNA_POR_TIPO = {
     "MOVIMIENTO": "notificacionesMovimientos",
     "SISTEMA": "notificacionesSistema",
     "PAGOS": "notificacionesPagos",
 }
-TIPOS = tuple(COLUMNA_POR_TIPO)
+
 
 def puede_notificar(usuario_id, tipo):
     columna = COLUMNA_POR_TIPO.get(tipo)
@@ -24,6 +23,7 @@ def puede_notificar(usuario_id, tipo):
         # Sin fila de preferencias se aplican los defaults: todas activadas.
         return True
     return getattr(preferencia, columna)
+
 
 def notificar(usuario_id, tipo, titulo, mensaje):
     if not puede_notificar(usuario_id, tipo):
@@ -39,14 +39,19 @@ def notificar(usuario_id, tipo, titulo, mensaje):
     )
     return True
 
+
 def notificar_a_cartera(cartera_id, excluir_usuario_id, tipo, titulo, mensaje):
-    miembros = db.session.execute(
-        db.select(MiembroCartera.usuarioId).where(
-            MiembroCartera.carteraId == cartera_id,
-            MiembroCartera.estado == "ACTIVO",
-            MiembroCartera.usuarioId != excluir_usuario_id,
+    miembros = (
+        db.session.execute(
+            db.select(MiembroCartera.usuarioId).where(
+                MiembroCartera.carteraId == cartera_id,
+                MiembroCartera.estado == "ACTIVO",
+                MiembroCartera.usuarioId != excluir_usuario_id,
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
 
     enviadas = 0
     for usuario_id in miembros:
@@ -56,9 +61,6 @@ def notificar_a_cartera(cartera_id, excluir_usuario_id, tipo, titulo, mensaje):
 
 
 # Consulta y lectura de las notificaciones del usuario autenticado.
-
-def _ahora():
-    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def _serializar(notificacion):
@@ -74,28 +76,16 @@ def _serializar(notificacion):
         ),
         "leida": notificacion.fechaLectura is not None,
         "fechaLectura": (
-            notificacion.fechaLectura.isoformat()
-            if notificacion.fechaLectura
-            else None
+            notificacion.fechaLectura.isoformat() if notificacion.fechaLectura else None
         ),
     }
 
 
-def _entero(nombre, valor, minimo, maximo=None):
-    try:
-        numero = int(valor)
-    except (TypeError, ValueError):
-        return None, f"El parámetro {nombre} debe ser un número entero."
-    if numero < minimo or (maximo is not None and numero > maximo):
-        return None, f"El parámetro {nombre} está fuera de rango."
-    return numero, None
-
-
 def listar(pagina="1", por_pagina="20"):
-    pagina, error = _entero("pagina", pagina, 1)
+    pagina, error = validacion.entero_parametro("pagina", pagina, 1)
     if error:
         return {"ok": False, "mensaje": error}, 400
-    por_pagina, error = _entero("porPagina", por_pagina, 1, 100)
+    por_pagina, error = validacion.entero_parametro("porPagina", por_pagina, 1, 100)
     if error:
         return {"ok": False, "mensaje": error}, 400
 
@@ -153,7 +143,7 @@ def marcar_leida(id_notificacion):
         return {"ok": False, "mensaje": "Notificación no encontrada."}, 404
 
     if notificacion.fechaLectura is None:
-        notificacion.fechaLectura = _ahora()
+        notificacion.fechaLectura = seguridad.ahora_utc()
         try:
             db.session.commit()
         except SQLAlchemyError:
@@ -178,7 +168,7 @@ def marcar_todas_leidas():
                 Notificacion.usuarioId == current_user.idUsuario,
                 Notificacion.fechaLectura.is_(None),
             )
-            .values(fechaLectura=_ahora())
+            .values(fechaLectura=seguridad.ahora_utc())
         )
         db.session.commit()
     except SQLAlchemyError:

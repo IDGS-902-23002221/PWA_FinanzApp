@@ -9,6 +9,16 @@ def correo_valido(correo):
     return bool(re.fullmatch(CORREO_RE, correo or ""))
 
 
+def entero_parametro(nombre, valor, minimo, maximo=None):
+    try:
+        numero = int(valor)
+    except (TypeError, ValueError):
+        return None, f"El parámetro {nombre} debe ser un número entero."
+    if numero < minimo or (maximo is not None and numero > maximo):
+        return None, f"El parámetro {nombre} está fuera de rango."
+    return numero, None
+
+
 def nombre_cartera_valido(nombre):
     if not isinstance(nombre, str):
         return None, "El nombre es obligatorio."

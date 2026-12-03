@@ -4,7 +4,6 @@ from flask import current_app
 from flask_jwt_extended import create_access_token, current_user, get_jwt
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
-from app.utils import validacion
 
 from app.extensions import db
 from app.models import (
@@ -333,9 +332,7 @@ def solicitar_reactivacion(correo):
 def confirmar_reactivacion(correo, codigo):
     correo = (correo or "").strip().lower()
     faltantes = [
-        campo
-        for campo, valor in (("correo", correo), ("codigo", codigo))
-        if not valor
+        campo for campo, valor in (("correo", correo), ("codigo", codigo)) if not valor
     ]
     if faltantes:
         return {

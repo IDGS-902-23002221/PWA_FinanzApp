@@ -29,6 +29,7 @@ class Notificacion(db.Model):
     fechaCreacion = db.Column(
         DATETIME2, nullable=False, server_default=db.func.sysutcdatetime()
     )
+    fechaLectura = db.Column(DATETIME2)
 
 
 class ComentarioLanding(db.Model):
@@ -39,6 +40,14 @@ class ComentarioLanding(db.Model):
         db.CheckConstraint(
             "estado IN ('PENDIENTE', 'ATENDIDO', 'ARCHIVADO')",
             name="CK_COMENTARIO_LANDING_estado",
+        ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(nombre))) > 0",
+            name="CK_COMENTARIO_LANDING_nombre",
+        ),
+        db.CheckConstraint(
+            "LEN(LTRIM(RTRIM(comentario))) > 0",
+            name="CK_COMENTARIO_LANDING_comentario",
         ),
     )
 

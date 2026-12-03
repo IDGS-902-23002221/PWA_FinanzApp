@@ -144,6 +144,7 @@ def guardar_preferencias():
     payload, status = auth_service.guardar_preferencia(datos)
     return jsonify(payload), status
 
+
 @auth_bp.put("/editar_cuenta")
 @jwt_required()
 def editar_cuenta():

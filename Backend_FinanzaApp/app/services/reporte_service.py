@@ -46,7 +46,7 @@ ANCHO_CONTENIDO = ANCHO_PAGINA - 2 * MARGEN
 LIMITE_INFERIOR = 740
 FILA_DETALLE = 15
 
-# Colores de marca (los mismos del logo en web_FinanzaApp/public/marca).
+# Colores de marca (los mismos del logo en web-finanzapp/src/assets).
 PETROLEO = (0.090, 0.231, 0.271)  # #173B45
 TERRACOTA = (0.776, 0.365, 0.271)  # #C65D45
 CREMA = (0.973, 0.953, 0.937)  # #F8F3EF
@@ -68,27 +68,120 @@ COLUMNAS_DETALLE = [
 
 # Anchos estándar de Helvetica en milésimas para estimar el ancho del texto.
 _ANCHOS_TEXTO = {
-    " ": 278, "!": 278, '"': 355, "#": 556, "$": 556, "%": 889,
-    "&": 667, "'": 191, "(": 333, ")": 333, "*": 389, "+": 584,
-    ",": 278, "-": 333, ".": 278, "/": 278, "0": 556, "1": 556,
-    "2": 556, "3": 556, "4": 556, "5": 556, "6": 556, "7": 556,
-    "8": 556, "9": 556, ":": 278, ";": 278, "<": 584, "=": 584,
-    ">": 584, "?": 556, "@": 1015, "[": 278, "\\": 278, "]": 278,
-    "^": 469, "_": 556, "`": 333, "{": 334, "|": 260, "}": 334,
-    "~": 584, "·": 278, "¿": 611, "¡": 333, "°": 400, "º": 365,
-    "A": 667, "B": 667, "C": 722, "D": 722, "E": 667, "F": 611,
-    "G": 778, "H": 722, "I": 278, "J": 500, "K": 667, "L": 556,
-    "M": 833, "N": 722, "O": 778, "P": 667, "Q": 778, "R": 722,
-    "S": 667, "T": 611, "U": 722, "V": 667, "W": 944, "X": 667,
-    "Y": 667, "Z": 611,
-    "a": 556, "b": 556, "c": 500, "d": 556, "e": 556, "f": 278,
-    "g": 556, "h": 556, "i": 222, "j": 222, "k": 500, "l": 222,
-    "m": 833, "n": 556, "o": 556, "p": 556, "q": 556, "r": 333,
-    "s": 500, "t": 278, "u": 556, "v": 500, "w": 722, "x": 500,
-    "y": 500, "z": 500,
-    "á": 556, "é": 556, "í": 278, "ó": 556, "ú": 556, "ñ": 556,
-    "ü": 556, "Á": 667, "É": 667, "Í": 278, "Ó": 778, "Ú": 722,
-    "Ñ": 722, "Ü": 722,
+    " ": 278,
+    "!": 278,
+    '"': 355,
+    "#": 556,
+    "$": 556,
+    "%": 889,
+    "&": 667,
+    "'": 191,
+    "(": 333,
+    ")": 333,
+    "*": 389,
+    "+": 584,
+    ",": 278,
+    "-": 333,
+    ".": 278,
+    "/": 278,
+    "0": 556,
+    "1": 556,
+    "2": 556,
+    "3": 556,
+    "4": 556,
+    "5": 556,
+    "6": 556,
+    "7": 556,
+    "8": 556,
+    "9": 556,
+    ":": 278,
+    ";": 278,
+    "<": 584,
+    "=": 584,
+    ">": 584,
+    "?": 556,
+    "@": 1015,
+    "[": 278,
+    "\\": 278,
+    "]": 278,
+    "^": 469,
+    "_": 556,
+    "`": 333,
+    "{": 334,
+    "|": 260,
+    "}": 334,
+    "~": 584,
+    "·": 278,
+    "¿": 611,
+    "¡": 333,
+    "°": 400,
+    "º": 365,
+    "A": 667,
+    "B": 667,
+    "C": 722,
+    "D": 722,
+    "E": 667,
+    "F": 611,
+    "G": 778,
+    "H": 722,
+    "I": 278,
+    "J": 500,
+    "K": 667,
+    "L": 556,
+    "M": 833,
+    "N": 722,
+    "O": 778,
+    "P": 667,
+    "Q": 778,
+    "R": 722,
+    "S": 667,
+    "T": 611,
+    "U": 722,
+    "V": 667,
+    "W": 944,
+    "X": 667,
+    "Y": 667,
+    "Z": 611,
+    "a": 556,
+    "b": 556,
+    "c": 500,
+    "d": 556,
+    "e": 556,
+    "f": 278,
+    "g": 556,
+    "h": 556,
+    "i": 222,
+    "j": 222,
+    "k": 500,
+    "l": 222,
+    "m": 833,
+    "n": 556,
+    "o": 556,
+    "p": 556,
+    "q": 556,
+    "r": 333,
+    "s": 500,
+    "t": 278,
+    "u": 556,
+    "v": 500,
+    "w": 722,
+    "x": 500,
+    "y": 500,
+    "z": 500,
+    "á": 556,
+    "é": 556,
+    "í": 278,
+    "ó": 556,
+    "ú": 556,
+    "ñ": 556,
+    "ü": 556,
+    "Á": 667,
+    "É": 667,
+    "Í": 278,
+    "Ó": 778,
+    "Ú": 722,
+    "Ñ": 722,
+    "Ü": 722,
 }
 
 
@@ -131,9 +224,7 @@ def vista_previa(
                 "fechaInicio": (
                     contexto["inicio"].isoformat() if contexto["inicio"] else None
                 ),
-                "fechaFin": (
-                    contexto["fin"].isoformat() if contexto["fin"] else None
-                ),
+                "fechaFin": (contexto["fin"].isoformat() if contexto["fin"] else None),
                 "cantidad": contexto["cantidad"],
             },
             "carteras": _serializar_carteras(contexto["carteras"]),
@@ -386,9 +477,7 @@ def _gastos_por_categoria(filtros, cantidad):
         {
             "categoria": nombre or "Sin categoría",
             "monto": float(monto),
-            "porcentaje": (
-                float(Decimal(monto) / total * 100) if total else 0.0
-            ),
+            "porcentaje": (float(Decimal(monto) / total * 100) if total else 0.0),
         }
         for nombre, monto in filas
     ]
@@ -449,9 +538,7 @@ def _contenido_csv(contexto, indicadores, filas):
     escritor.writerow(["Reporte financiero · FinanzApp"])
     escritor.writerow(["Cartera(s)", _nombres_carteras(contexto["carteras"])])
     escritor.writerow(["Tipo", _etiqueta_tipo(contexto)])
-    escritor.writerow(
-        ["Periodo", _texto_periodo(contexto["inicio"], contexto["fin"])]
-    )
+    escritor.writerow(["Periodo", _texto_periodo(contexto["inicio"], contexto["fin"])])
     escritor.writerow(["Generado el", datetime.now().strftime("%d/%m/%Y %H:%M")])
     escritor.writerow(["Moneda", "MXN"])
     escritor.writerow([])
@@ -471,12 +558,8 @@ def _contenido_csv(contexto, indicadores, filas):
         for nombre, monto in sorted(
             gastos.items(), key=lambda item: item[1], reverse=True
         ):
-            porcentaje = (
-                float(monto / total_gastos * 100) if total_gastos else 0.0
-            )
-            escritor.writerow(
-                [nombre, _monto_csv(monto), f"{porcentaje:.1f}%"]
-            )
+            porcentaje = float(monto / total_gastos * 100) if total_gastos else 0.0
+            escritor.writerow([nombre, _monto_csv(monto), f"{porcentaje:.1f}%"])
         escritor.writerow(["Total de gastos", _monto_csv(total_gastos), "100.0%"])
         escritor.writerow([])
 
@@ -517,9 +600,7 @@ def _gastos_de_filas(filas):
         if transaccion.tipo != "GASTO":
             continue
         nombre = categoria.nombre if categoria else "Sin categoría"
-        gastos[nombre] = gastos.get(nombre, Decimal("0")) + Decimal(
-            transaccion.monto
-        )
+        gastos[nombre] = gastos.get(nombre, Decimal("0")) + Decimal(transaccion.monto)
     return gastos
 
 
@@ -559,12 +640,8 @@ def _cabecera_reporte(lienzo, continuacion=False):
         return 62
 
     _dibujar_logo(lienzo, MARGEN, 24, 46)
-    lienzo.texto(
-        MARGEN + 58, 45, "FinanzApp", tam=19, negrita=True, color=PETROLEO
-    )
-    lienzo.texto(
-        MARGEN + 58, 63, "Reporte financiero", tam=10, color=GRIS_TEXTO
-    )
+    lienzo.texto(MARGEN + 58, 45, "FinanzApp", tam=19, negrita=True, color=PETROLEO)
+    lienzo.texto(MARGEN + 58, 63, "Reporte financiero", tam=10, color=GRIS_TEXTO)
     lienzo.texto_derecha(
         ANCHO_PAGINA - MARGEN, 44, "Generado el", tam=8, color=GRIS_TEXTO
     )
@@ -582,26 +659,36 @@ def _cabecera_reporte(lienzo, continuacion=False):
 
 def _bloque_info(lienzo, contexto, indicadores, alto):
     altura = 52
-    lienzo.rect_redondeado(
-        MARGEN, alto, ANCHO_CONTENIDO, altura, 8, relleno=CREMA
-    )
+    lienzo.rect_redondeado(MARGEN, alto, ANCHO_CONTENIDO, altura, 8, relleno=CREMA)
     izquierda = MARGEN + 14
     derecha = MARGEN + 272
     fila_uno = alto + 20
     fila_dos = alto + 38
 
     _campo(
-        lienzo, izquierda, fila_uno, "Cartera",
-        _nombres_carteras(contexto["carteras"]), 226,
+        lienzo,
+        izquierda,
+        fila_uno,
+        "Cartera",
+        _nombres_carteras(contexto["carteras"]),
+        226,
     )
     _campo(
-        lienzo, derecha, fila_uno, "Periodo",
-        _texto_periodo(contexto["inicio"], contexto["fin"]), 226,
+        lienzo,
+        derecha,
+        fila_uno,
+        "Periodo",
+        _texto_periodo(contexto["inicio"], contexto["fin"]),
+        226,
     )
     _campo(lienzo, izquierda, fila_dos, "Tipo", _etiqueta_tipo(contexto), 226)
     _campo(
-        lienzo, derecha, fila_dos, "Movimientos",
-        str(indicadores["movimientos"]), 226,
+        lienzo,
+        derecha,
+        fila_dos,
+        "Movimientos",
+        str(indicadores["movimientos"]),
+        226,
     )
     return alto + altura + 18
 
@@ -633,12 +720,8 @@ def _bloque_resumen(lienzo, indicadores, alto):
         x = MARGEN + indice * (ancho + separacion)
         lienzo.rect_redondeado(x, alto, ancho, altura, 8, relleno=CREMA)
         lienzo.texto(x + 14, alto + 21, etiqueta, tam=8, color=GRIS_TEXTO)
-        lienzo.texto(
-            x + 14, alto + 42, valor, tam=14, negrita=True, color=color
-        )
-    lienzo.texto(
-        MARGEN, alto + altura + 14, "Montos en MXN.", tam=8, color=GRIS_TEXTO
-    )
+        lienzo.texto(x + 14, alto + 42, valor, tam=14, negrita=True, color=color)
+    lienzo.texto(MARGEN, alto + altura + 14, "Montos en MXN.", tam=8, color=GRIS_TEXTO)
     return alto + altura + 28
 
 
@@ -655,8 +738,12 @@ def _bloque_gastos(lienzo, filas, alto):
         alto = _cabecera_reporte(lienzo, continuacion=True)
 
     lienzo.texto(
-        MARGEN, alto, "Gastos por categoría",
-        tam=11, negrita=True, color=PETROLEO,
+        MARGEN,
+        alto,
+        "Gastos por categoría",
+        tam=11,
+        negrita=True,
+        color=PETROLEO,
     )
     alto += 20
     alto = _encabezado_gastos(lienzo, alto)
@@ -666,8 +753,12 @@ def _bloque_gastos(lienzo, filas, alto):
             lienzo.nueva_pagina()
             alto = _cabecera_reporte(lienzo, continuacion=True)
             lienzo.texto(
-                MARGEN, alto, "Gastos por categoría (continuación)",
-                tam=11, negrita=True, color=PETROLEO,
+                MARGEN,
+                alto,
+                "Gastos por categoría (continuación)",
+                tam=11,
+                negrita=True,
+                color=PETROLEO,
             )
             alto += 18
             alto = _encabezado_gastos(lienzo, alto)
@@ -675,20 +766,24 @@ def _bloque_gastos(lienzo, filas, alto):
         _fila_gasto(lienzo, alto, nombre, monto, porcentaje)
         alto += 16
 
-    lienzo.linea(
-        MARGEN, alto, MARGEN + ANCHO_CONTENIDO, alto, GRIS_BORDE, 0.6
-    )
+    lienzo.linea(MARGEN, alto, MARGEN + ANCHO_CONTENIDO, alto, GRIS_BORDE, 0.6)
     alto += 13
-    lienzo.texto(
-        MARGEN, alto, "Total de gastos", tam=9, negrita=True, color=PETROLEO
+    lienzo.texto(MARGEN, alto, "Total de gastos", tam=9, negrita=True, color=PETROLEO)
+    lienzo.texto_derecha(
+        MARGEN + 420,
+        alto,
+        _monto_pdf(total),
+        tam=9,
+        negrita=True,
+        color=TERRACOTA,
     )
     lienzo.texto_derecha(
-        MARGEN + 420, alto, _monto_pdf(total),
-        tam=9, negrita=True, color=TERRACOTA,
-    )
-    lienzo.texto_derecha(
-        MARGEN + ANCHO_CONTENIDO, alto, "100%",
-        tam=9, negrita=True, color=GRIS_TEXTO,
+        MARGEN + ANCHO_CONTENIDO,
+        alto,
+        "100%",
+        tam=9,
+        negrita=True,
+        color=GRIS_TEXTO,
     )
     return alto + 32
 
@@ -696,42 +791,51 @@ def _bloque_gastos(lienzo, filas, alto):
 def _encabezado_gastos(lienzo, alto):
     lienzo.texto(MARGEN, alto, "Categoría", tam=7.5, negrita=True, color=GRIS_TEXTO)
     lienzo.texto(
-        MARGEN + 200, alto, "Distribución",
-        tam=7.5, negrita=True, color=GRIS_TEXTO,
+        MARGEN + 200,
+        alto,
+        "Distribución",
+        tam=7.5,
+        negrita=True,
+        color=GRIS_TEXTO,
     )
     lienzo.texto_derecha(
         MARGEN + 420, alto, "Monto", tam=7.5, negrita=True, color=GRIS_TEXTO
     )
     lienzo.texto_derecha(
-        MARGEN + ANCHO_CONTENIDO, alto, "%",
-        tam=7.5, negrita=True, color=GRIS_TEXTO,
+        MARGEN + ANCHO_CONTENIDO,
+        alto,
+        "%",
+        tam=7.5,
+        negrita=True,
+        color=GRIS_TEXTO,
     )
-    lienzo.linea(
-        MARGEN, alto + 5, MARGEN + ANCHO_CONTENIDO, alto + 5, GRIS_BORDE, 0.6
-    )
+    lienzo.linea(MARGEN, alto + 5, MARGEN + ANCHO_CONTENIDO, alto + 5, GRIS_BORDE, 0.6)
     return alto + 16
 
 
 def _fila_gasto(lienzo, alto, nombre, monto, porcentaje):
     lienzo.texto(
-        MARGEN, alto + 11,
+        MARGEN,
+        alto + 11,
         lienzo.recortar(nombre, 190, 8.5),
-        tam=8.5, color=PETROLEO,
+        tam=8.5,
+        color=PETROLEO,
     )
     barra_x = MARGEN + 200
     ancho_barra = 150
     lienzo.rect(barra_x, alto + 4, ancho_barra, 8, relleno=BARRA_FONDO)
     relleno = max(0.0, min(1.0, porcentaje / 100))
     if relleno > 0:
-        lienzo.rect(
-            barra_x, alto + 4, ancho_barra * relleno, 8, relleno=TERRACOTA
-        )
+        lienzo.rect(barra_x, alto + 4, ancho_barra * relleno, 8, relleno=TERRACOTA)
     lienzo.texto_derecha(
         MARGEN + 420, alto + 11, _monto_pdf(monto), tam=8.5, color=TERRACOTA
     )
     lienzo.texto_derecha(
-        MARGEN + ANCHO_CONTENIDO, alto + 11,
-        f"{porcentaje:.1f}%", tam=8.5, color=GRIS_TEXTO,
+        MARGEN + ANCHO_CONTENIDO,
+        alto + 11,
+        f"{porcentaje:.1f}%",
+        tam=8.5,
+        color=GRIS_TEXTO,
     )
 
 
@@ -741,8 +845,12 @@ def _bloque_detalle(lienzo, filas, alto):
         alto = _cabecera_reporte(lienzo, continuacion=True)
 
     lienzo.texto(
-        MARGEN, alto, "Detalle de movimientos",
-        tam=11, negrita=True, color=PETROLEO,
+        MARGEN,
+        alto,
+        "Detalle de movimientos",
+        tam=11,
+        negrita=True,
+        color=PETROLEO,
     )
     alto += 20
     alto = _encabezado_detalle(lienzo, alto)
@@ -752,14 +860,16 @@ def _bloque_detalle(lienzo, filas, alto):
             lienzo.nueva_pagina()
             alto = _cabecera_reporte(lienzo, continuacion=True)
             lienzo.texto(
-                MARGEN, alto, "Detalle de movimientos (continuación)",
-                tam=10, negrita=True, color=PETROLEO,
+                MARGEN,
+                alto,
+                "Detalle de movimientos (continuación)",
+                tam=10,
+                negrita=True,
+                color=PETROLEO,
             )
             alto += 18
             alto = _encabezado_detalle(lienzo, alto)
-        _fila_detalle(
-            lienzo, alto, indice, transaccion, cartera, categoria, autor
-        )
+        _fila_detalle(lienzo, alto, indice, transaccion, cartera, categoria, autor)
         alto += FILA_DETALLE
 
 
@@ -769,22 +879,28 @@ def _encabezado_detalle(lienzo, alto):
         x = MARGEN + desplazamiento
         if alineacion == "der":
             lienzo.texto_derecha(
-                x + ancho - 4, alto + 11, titulo,
-                tam=7.5, negrita=True, color=BLANCO,
+                x + ancho - 4,
+                alto + 11,
+                titulo,
+                tam=7.5,
+                negrita=True,
+                color=BLANCO,
             )
         else:
             lienzo.texto(
-                x + 4, alto + 11, titulo,
-                tam=7.5, negrita=True, color=BLANCO,
+                x + 4,
+                alto + 11,
+                titulo,
+                tam=7.5,
+                negrita=True,
+                color=BLANCO,
             )
     return alto + 16
 
 
 def _fila_detalle(lienzo, alto, indice, transaccion, cartera, categoria, autor):
     if indice % 2 == 0:
-        lienzo.rect(
-            MARGEN, alto, ANCHO_CONTENIDO, FILA_DETALLE, relleno=CREMA
-        )
+        lienzo.rect(MARGEN, alto, ANCHO_CONTENIDO, FILA_DETALLE, relleno=CREMA)
     valores = [
         transaccion.fechaTransaccion.strftime("%d/%m/%Y"),
         "Ingreso" if transaccion.tipo == "INGRESO" else "Gasto",
@@ -795,9 +911,7 @@ def _fila_detalle(lienzo, alto, indice, transaccion, cartera, categoria, autor):
         _monto_pdf(transaccion.monto),
     ]
     color_monto = PETROLEO if transaccion.tipo == "INGRESO" else TERRACOTA
-    for (_, desplazamiento, ancho, alineacion), valor in zip(
-        COLUMNAS_DETALLE, valores
-    ):
+    for (_, desplazamiento, ancho, alineacion), valor in zip(COLUMNAS_DETALLE, valores):
         x = MARGEN + desplazamiento
         if alineacion == "der":
             lienzo.texto_derecha(
@@ -834,37 +948,36 @@ def _dibujar_logo(lienzo, x, y, tam):
     crema = (0.973, 0.953, 0.937)  # #F8F3EF
 
     lienzo.circulo(
-        px(104), py(54), 25 * escala,
-        relleno=amarillo_claro, borde=amarillo,
+        px(104),
+        py(54),
+        25 * escala,
+        relleno=amarillo_claro,
+        borde=amarillo,
         grosor=max(1.0, 4 * escala),
     )
     lienzo.circulo(
-        px(78), py(65), 25 * escala,
-        relleno=amarillo, borde=amarillo_borde,
+        px(78),
+        py(65),
+        25 * escala,
+        relleno=amarillo,
+        borde=amarillo_borde,
         grosor=max(1.0, 4 * escala),
     )
     lienzo.rect_redondeado(
         px(28), py(58), 118 * escala, 98 * escala, 16 * escala, relleno=oscuro
     )
-    lienzo.linea(
-        px(38), py(66), px(136), py(66), crema, max(1.0, 5 * escala)
-    )
+    lienzo.linea(px(38), py(66), px(136), py(66), crema, max(1.0, 5 * escala))
     lienzo.rect_redondeado(
-        px(112), py(95), 42 * escala, 28 * escala, 14 * escala,
-        relleno=oscuro, borde=crema, grosor=max(1.0, 5 * escala),
+        px(112),
+        py(95),
+        42 * escala,
+        28 * escala,
+        14 * escala,
+        relleno=oscuro,
+        borde=crema,
+        grosor=max(1.0, 5 * escala),
     )
     lienzo.circulo(px(126), py(109), 4.5 * escala, relleno=crema)
-
-
-def _pdf_bytes(lineas, por_pagina=52):
-    lienzo = _LienzoPdf()
-    for indice, linea in enumerate(lineas):
-        if indice and indice % por_pagina == 0:
-            lienzo.nueva_pagina()
-        alto = 60 + (indice % por_pagina) * 13
-        lienzo.texto(MARGEN, alto, linea, tam=10, color=PETROLEO)
-    lienzo.sello_pies("FinanzApp")
-    return lienzo.a_bytes()
 
 
 class _LienzoPdf:
@@ -887,17 +1000,13 @@ class _LienzoPdf:
             f"({_pdf_escape(_pdf_texto(texto))}) Tj ET"
         )
 
-    def texto_derecha(
-        self, x_derecha, y, texto, tam=9, negrita=False, color=PETROLEO
-    ):
+    def texto_derecha(self, x_derecha, y, texto, tam=9, negrita=False, color=PETROLEO):
         ancho = self.ancho_texto(texto, tam, negrita)
         self.texto(x_derecha - ancho, y, texto, tam, negrita, color)
 
     def ancho_texto(self, texto, tam=9, negrita=False):
         limpio = _pdf_texto(texto)
-        total = sum(
-            _ANCHOS_TEXTO.get(caracter, 556) for caracter in limpio
-        )
+        total = sum(_ANCHOS_TEXTO.get(caracter, 556) for caracter in limpio)
         ancho = total / 1000 * tam
         return ancho * 1.04 if negrita else ancho
 
@@ -906,17 +1015,12 @@ class _LienzoPdf:
         if self.ancho_texto(texto, tam, negrita) <= ancho:
             return texto
         recorte = texto
-        while recorte and self.ancho_texto(
-            recorte + "...", tam, negrita
-        ) > ancho:
+        while recorte and self.ancho_texto(recorte + "...", tam, negrita) > ancho:
             recorte = recorte[:-1]
         return f"{recorte}..." if recorte else ""
 
     def rect(self, x, y, ancho, alto, relleno=None, borde=None, grosor=1):
-        ruta = (
-            f"{x:.2f} {self.ALTO - y - alto:.2f} "
-            f"{ancho:.2f} {alto:.2f} re"
-        )
+        ruta = f"{x:.2f} {self.ALTO - y - alto:.2f} {ancho:.2f} {alto:.2f} re"
         self._ops.append(_operacion_forma(ruta, relleno, borde, grosor))
 
     def linea(self, x1, y1, x2, y2, color, grosor=1):
@@ -929,9 +1033,7 @@ class _LienzoPdf:
     def rect_redondeado(
         self, x, y, ancho, alto, radio, relleno=None, borde=None, grosor=1
     ):
-        ruta = _ruta_rect_redondeado(
-            x, y, ancho, alto, radio, self.ALTO
-        )
+        ruta = _ruta_rect_redondeado(x, y, ancho, alto, radio, self.ALTO)
         self._ops.append(_operacion_forma(ruta, relleno, borde, grosor))
 
     def circulo(self, cx, cy, radio, relleno=None, borde=None, grosor=1):
@@ -943,9 +1045,7 @@ class _LienzoPdf:
         for indice, pagina in enumerate(self.paginas):
             anterior = self._ops
             self._ops = pagina
-            self.linea(
-                MARGEN, 752, ANCHO_PAGINA - MARGEN, 752, GRIS_BORDE, 0.6
-            )
+            self.linea(MARGEN, 752, ANCHO_PAGINA - MARGEN, 752, GRIS_BORDE, 0.6)
             self.texto(MARGEN, 766, texto, tam=7.5, color=GRIS_TEXTO)
             self.texto_derecha(
                 ANCHO_PAGINA - MARGEN,
@@ -970,9 +1070,7 @@ class _LienzoPdf:
             "<< /Type /Catalog /Pages 2 0 R >>",
             (
                 "<< /Type /Pages /Kids ["
-                + " ".join(
-                    f"{identificador} 0 R" for identificador in ids_pagina
-                )
+                + " ".join(f"{identificador} 0 R" for identificador in ids_pagina)
                 + f"] /Count {cantidad} >>"
             ),
             "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
@@ -981,7 +1079,7 @@ class _LienzoPdf:
             "/Encoding /WinAnsiEncoding >>",
         ]
 
-        for id_pagina, id_contenido, operaciones in zip(
+        for _, id_contenido, operaciones in zip(
             ids_pagina, ids_contenido, self.paginas
         ):
             objetos.append(
@@ -1124,13 +1222,9 @@ def _nombre_archivo(contexto, formato="CSV"):
 
     if contexto["inicio"] or contexto["fin"]:
         desde = (
-            contexto["inicio"].strftime("%Y%m%d")
-            if contexto["inicio"]
-            else "inicio"
+            contexto["inicio"].strftime("%Y%m%d") if contexto["inicio"] else "inicio"
         )
-        hasta = (
-            contexto["fin"].strftime("%Y%m%d") if contexto["fin"] else hoy
-        )
+        hasta = contexto["fin"].strftime("%Y%m%d") if contexto["fin"] else hoy
         return f"{base}_{desde}_{hasta}.{extension}"
 
     return f"{base}_{hoy}.{extension}"

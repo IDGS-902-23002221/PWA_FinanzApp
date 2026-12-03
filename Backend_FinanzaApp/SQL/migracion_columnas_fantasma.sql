@@ -19,8 +19,7 @@ IF COL_LENGTH('dbo.CARTERA', 'versionFila') IS NOT NULL ALTER TABLE dbo.CARTERA 
 -- 3) CATEGORIAS.esPredeterminada (columna calculada)
 IF COL_LENGTH('dbo.CATEGORIAS', 'esPredeterminada') IS NOT NULL ALTER TABLE dbo.CATEGORIAS DROP COLUMN esPredeterminada
 
--- 4) NOTIFICACION.fechaLectura
-IF COL_LENGTH('dbo.NOTIFICACION', 'fechaLectura') IS NOT NULL ALTER TABLE dbo.NOTIFICACION DROP COLUMN fechaLectura
+-- 4) NOTIFICACION.fechaLectura: se conserva, la usan GET/PUT /notificaciones.
 
 -- 5) PAGOS_REC_EJECUCIONES.mensajeError
 IF COL_LENGTH('dbo.PAGOS_REC_EJECUCIONES', 'mensajeError') IS NOT NULL ALTER TABLE dbo.PAGOS_REC_EJECUCIONES DROP COLUMN mensajeError
