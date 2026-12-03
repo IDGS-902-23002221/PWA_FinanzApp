@@ -1,12 +1,12 @@
-import './App.css'
+import { RouterProvider } from 'react-router-dom'
+import { AuthProvider } from './context/AuthProvider.jsx'
+//Import para ThemeProvider aquí
+import { router } from './routes/router.jsx'
 
-function App() {
-
+export default function App() {
   return (
-    <>
-      
-    </>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   )
 }
-
-export default App

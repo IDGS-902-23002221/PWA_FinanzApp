@@ -1,0 +1,130 @@
+/* Paleta principal FinanzApp. Reglas: docs/paleta-colores.md */
+:root,
+/* La landing y las vistas públicas no cambian con el tema de la cuenta:
+   este contenedor vuelve a fijar los tokens del modo claro. */
+:root .tema-claro {
+  /* Valores fuente de la paleta */
+  --paleta-petroleo: #173b45;
+  --paleta-terracota: #c65d45;
+  --paleta-coral: #e7a28e;
+  --paleta-fondo: #f8f3ef;
+  --paleta-blanco: #ffffff;
+
+  /* Tokens semánticos — modo claro */
+  color-scheme: light;
+  --color-texto: var(--paleta-petroleo);
+  --color-texto-secundario: #46626a;
+  --color-texto-terciario: #5d7176;
+  --color-fondo: var(--paleta-fondo);
+  --color-superficie: var(--paleta-blanco);
+  --color-superficie-suave: #f1eae5;
+  --color-primario: var(--paleta-petroleo);
+  --color-sobre-primario: var(--paleta-blanco);
+  --color-secundario: var(--paleta-terracota);
+  /* Terracota como texto o borde de texto: el tono de marca no llega a AA. */
+  --color-secundario-texto: #b04b33;
+  --color-acento: var(--paleta-coral);
+  --color-borde: #e3d8d1;
+  --color-borde-fuerte: #d3c4bb;
+  --color-exito: var(--paleta-petroleo);
+  --color-alerta: var(--paleta-terracota);
+  --color-error: #a94832;
+  /* Fondo del aviso de la zona de riesgo (contenedor destructivo). */
+  --color-peligro-fondo: #f7e2dd;
+  /* Signo negativo del dinero y acciones destructivas. */
+  --color-negativo: #a94832;
+  --color-info: #4a7c86;
+
+  /* Enlace activo del menú lateral (fondo coral suave y texto con contraste AA). */
+  --color-seleccion: #f7e0d8;
+  --color-seleccion-texto: #a94832;
+
+  /* Estados de un reporte de soporte. Son colores funcionales: no se usan
+     como marca ni en gráficas. Todos cumplen AA sobre su propio fondo. */
+  --color-pendiente: #8a5a00;
+  --color-pendiente-fondo: #fbefd5;
+  --color-proceso: #2c5d6b;
+  --color-proceso-fondo: #e3eef0;
+  --color-espera: #46626a;
+  --color-espera-fondo: #efe9e4;
+  --color-resuelto: #1f6b45;
+  --color-resuelto-fondo: #deefe4;
+  --color-cerrado: #963a28;
+  --color-cerrado-fondo: #f7e2dd;
+
+  /* Series de gráficas (categorías). Orden fijo: no se reutilizan para marca
+     ni para estados. */
+  --color-serie-1: #173b45;
+  --color-serie-2: #c65d45;
+  --color-serie-3: #4a7c86;
+  --color-serie-4: #8a5a00;
+  --color-serie-5: #e7a28e;
+  --color-serie-6: #6e8a90;
+
+  /* Borde temporal al abrir el detalle de un ticket. */
+  --color-resaltado: var(--paleta-coral);
+
+  /* Degradado del panel de marca en las vistas públicas. */
+  --gradiente-marca: linear-gradient(150deg, #173b45 0%, #1d4a55 35%, #0e2a32 100%);
+
+  /* Escala de radios y alturas de control (usada por temaMui.js). */
+  --radio-sm: 8px;
+  --radio-md: 12px;
+  --radio-lg: 16px;
+  --radio-pill: 999px;
+  --altura-control-sm: 36px;
+  --altura-control-md: 44px;
+  --altura-control-lg: 52px;
+}
+
+/* Adaptación de la misma paleta para fondo oscuro. */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --color-texto: var(--paleta-fondo);
+  --color-texto-secundario: #c9d6d8;
+  --color-texto-terciario: #93a7ab;
+  --color-fondo: #0b2229;
+  --color-superficie: var(--paleta-petroleo);
+  --color-superficie-suave: #1f4a55;
+  --color-primario: var(--paleta-coral);
+  --color-sobre-primario: var(--paleta-petroleo);
+  --color-secundario: var(--paleta-terracota);
+  --color-secundario-texto: var(--paleta-coral);
+  --color-acento: var(--paleta-coral);
+  --color-borde: #2a5560;
+  --color-borde-fuerte: #3b6b76;
+  --color-exito: #8fd1b8;
+  --color-alerta: var(--paleta-coral);
+  --color-error: #e08a73;
+  /* Fondo del aviso de la zona de riesgo en oscuro. */
+  --color-peligro-fondo: #43231d;
+  --color-negativo: #e08a73;
+  --color-info: #8fc1cb;
+
+  /* Enlace activo del menú lateral en oscuro. */
+  --color-seleccion: #1f4a55;
+  --color-seleccion-texto: var(--paleta-coral);
+
+  /* Estados de un reporte de soporte en oscuro. */
+  --color-pendiente: #f0c179;
+  --color-pendiente-fondo: #43320f;
+  --color-proceso: #9ccbd4;
+  --color-proceso-fondo: #123a44;
+  --color-espera: #c9d6d8;
+  --color-espera-fondo: #24393e;
+  --color-resuelto: #8fd1b8;
+  --color-resuelto-fondo: #16382a;
+  --color-cerrado: #f0a491;
+  --color-cerrado-fondo: #43231d;
+
+  /* Series de gráficas en oscuro: versiones claras para el fondo petróleo. */
+  --color-serie-1: #9ccbd4;
+  --color-serie-2: #e79273;
+  --color-serie-3: #7fb3be;
+  --color-serie-4: #f0c179;
+  --color-serie-5: #e7a28e;
+  --color-serie-6: #c9d6d8;
+
+  /* En oscuro el coral no contrasta; se usa el verde de éxito. */
+  --color-resaltado: #8fd1b8;
+}
