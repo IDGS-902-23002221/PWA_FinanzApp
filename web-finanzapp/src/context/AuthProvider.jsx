@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './AuthContext.jsx'
 import { iniciarSesion as iniciarSesionApi, cerrarSesionApi } from '../features/auth/services/authApi.js'
-import { limpiarSesion } from '../clienteHttp.js'
+import { limpiarSesion } from '../services/clienteHttp.js'
 
 function leerSesion() {
   try {

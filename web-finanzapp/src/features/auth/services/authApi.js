@@ -1,4 +1,4 @@
-import { clienteHttp } from '../../../clienteHttp'
+import { clienteHttp } from '../../../services/clienteHttp.js'
 
 function normalizarUsuario(usuario) {
   return { ...usuario, rol: usuario.rolGlobal.toLowerCase() }
