@@ -1,6 +1,10 @@
-export default function ReactivarCuenta(){
+import AuthLayout from '../components/AuthLayout.jsx'
+import AuthHeader from '../components/AuthHeader.jsx'
 
-    return (
-        <h1>Reactivar Cuenta</h1>
-    )
+export default function ReactivarCuenta() {
+  return (
+    <AuthLayout volverA="/login" textoVolver="Volver al inicio de sesión">
+      <AuthHeader titulo="Reactivar Cuenta" />
+    </AuthLayout>
+  )
 }

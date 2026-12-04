@@ -1,6 +1,10 @@
-export default function Registro(){
+import AuthLayout from '../components/AuthLayout.jsx'
+import AuthHeader from '../components/AuthHeader.jsx'
 
-    return (
-        <h1>Registro</h1>
-    )
+export default function Registro() {
+  return (
+    <AuthLayout>
+      <AuthHeader titulo="Registro" />
+    </AuthLayout>
+  )
 }

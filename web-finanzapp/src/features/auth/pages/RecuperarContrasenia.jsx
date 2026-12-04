@@ -1,6 +1,10 @@
-export default function RecuperarContrasenia(){
+import AuthLayout from '../components/AuthLayout.jsx'
+import AuthHeader from '../components/AuthHeader.jsx'
 
-    return (
-        <h1>Recuperar Contraseña</h1>
-    )
+export default function RecuperarContrasenia() {
+  return (
+    <AuthLayout volverA="/login" textoVolver="Volver al inicio de sesión">
+      <AuthHeader titulo="Recuperar contraseña" />
+    </AuthLayout>
+  )
 }
