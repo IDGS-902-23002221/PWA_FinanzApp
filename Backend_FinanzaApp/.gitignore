@@ -1,0 +1,34 @@
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+.env.venv/
+ENV/
+
+# Variables de entorno
+.env
+
+# Byte-compiled / caché / archivos optimizados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+*.manifest
+*.spec
+
+# Logs y archivos temporales
+*.log
+logs/
+postman/
+
+# Pruebas y cobertura
+.pytest_cache/
+
+# Variables de entorno locales (no versionar secretos)
+.env.*
+!.env.example
+
+# Salidas de monitoreo y reportes
+metricas/
+reportes/
