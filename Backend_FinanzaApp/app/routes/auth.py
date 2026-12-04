@@ -46,6 +46,17 @@ def recuperar():
     return jsonify(payload), status
 
 
+@auth_bp.post("/verificar-codigo")
+def verificar_codigo():
+    datos = _cuerpo()
+    if datos is None:
+        return error("El cuerpo debe ser un objeto JSON.")
+    payload, status = auth_service.verificar_codigo_recuperacion(
+        datos.get("correo"),
+        datos.get("codigo"),
+    )
+    return jsonify(payload), status
+
 @auth_bp.post("/restablecer")
 def restablecer():
     datos = _cuerpo()

@@ -1,27 +1,48 @@
-import { Box, Paper, Stack, Typography } from '@mui/material'
+import { Box, Link } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
+import PanelMarcaAuth from './PanelMarcaAuth.jsx'
+import { IconoFlechaIzquierda } from './IconosAuth.jsx'
 
-export default function AuthLayout({ titulo, descripcion, children }) {
+export default function AuthLayout({
+  children,
+  volverA = '/',
+  textoVolver = 'Volver al inicio',
+}) {
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'grid',
-        placeItems: 'center',
-        p: 2,
-        backgroundColor: 'var(--color-fondo)',
-      }}
-    >
-      <Paper sx={{ width: '100%', maxWidth: 440, p: { xs: 3, sm: 4 } }}>
-        <Stack spacing={2.5}>
-          <Box>
-            <Typography variant="h1">{titulo}</Typography>
-            {descripcion && (
-              <Typography color="text.secondary">{descripcion}</Typography>
-            )}
-          </Box>
+    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+      <PanelMarcaAuth />
+      <Box
+        component="main"
+        sx={{
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          px: { xs: 3, md: 5 },
+          py: 5,
+          backgroundColor: 'var(--color-fondo)',
+        }}
+      >
+        <Box sx={{ width: '100%', maxWidth: 440 }}>
+          <Link
+            component={RouterLink}
+            to={volverA}
+            sx={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 1,
+              mb: 1,
+              fontSize: '0.875rem',
+              fontWeight: 500,
+              color: 'var(--color-texto-terciario)',
+            }}
+          >
+            <IconoFlechaIzquierda sx={{ fontSize: 16 }} />
+            {textoVolver}
+          </Link>
           {children}
-        </Stack>
-      </Paper>
+        </Box>
+      </Box>
     </Box>
   )
 }
