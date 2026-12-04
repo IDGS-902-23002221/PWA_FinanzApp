@@ -1,6 +1,6 @@
 import { Box, Typography } from '@mui/material'
 import Tarjeta from '../../../components/ui/Tarjeta.jsx'
-import { POSTER_DEMO, VIDEO_DEMO, contenedor } from '../constantes/constantes.js'
+import { VIDEO_DEMO, contenedor } from '../constantes/constantes.js'
 import EncabezadoSeccion from './EncabezadoSeccion.jsx'
 import Revelar from '../../../components/ui/Revelar.jsx'
 
@@ -27,20 +27,18 @@ export default function SeccionDemostracion() {
           }}
         >
           <Box
-            component="video"
-            controls
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster={POSTER_DEMO}
+            component="iframe"
             src={VIDEO_DEMO}
-            aria-label="Video de cómo funciona FinanzApp"
+            title="Video de cómo funciona FinanzApp"
+            loading="lazy"
+            allow="encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
             sx={{
               display: 'block',
               width: '100%',
               aspectRatio: '16 / 9',
-              objectFit: 'cover',
+              border: 0,
               borderRadius: 'var(--radio-sm)',
             }}
           />
@@ -50,7 +48,7 @@ export default function SeccionDemostracion() {
         variant="caption"
         sx={{ display: 'block', mt: 1.5, color: 'var(--color-texto-secundario)' }}
       >
-        FinazApp
+        FinanzApp
       </Typography>
     </Box>
   )

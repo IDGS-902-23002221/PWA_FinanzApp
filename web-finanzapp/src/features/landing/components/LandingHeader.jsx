@@ -30,6 +30,7 @@ export default function LandingHeader() {
             <Box
               component={RouterLink}
               to="/"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               sx={{ display: 'flex', color: 'inherit', textDecoration: 'none' }}
             >
               <Logo variante="blanco" alto={32} conTexto />
