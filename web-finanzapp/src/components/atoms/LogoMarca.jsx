@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Box, Typography } from '@mui/material'
 import logoBlanco from '../../assets/logo-blanco.svg'
+import logoColor from '../../assets/logo-color.svg'
 
-const ARCHIVOS = { blanco: logoBlanco }
+const ARCHIVOS = { blanco: logoBlanco, color: logoColor }
 
 function MarcaRespaldo({ variante, alto }) {
   const esBlanco = variante === 'blanco'
@@ -31,13 +32,14 @@ function MarcaRespaldo({ variante, alto }) {
 
 export default function LogoMarca({ variante = 'color', alto = 36, conTexto = false }) {
   const [cargada, setCargada] = useState(false)
+  const archivo = ARCHIVOS[variante] || ARCHIVOS.color
 
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
       {!cargada && <MarcaRespaldo variante={variante} alto={alto} />}
       <Box
         component="img"
-        src={ARCHIVOS[variante]}
+        src={archivo}
         alt=""
         onLoad={() => setCargada(true)}
         onError={() => setCargada(false)}
