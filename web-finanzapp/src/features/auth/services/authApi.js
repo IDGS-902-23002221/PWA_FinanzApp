@@ -23,6 +23,10 @@ export function solicitarRecuperacion(correo) {
   return clienteHttp.post('/auth/recuperar', { correo })
 }
 
+export function verificarCodigoRecuperacion(datos) {
+  return clienteHttp.post('/auth/verificar-codigo', datos)
+}
+
 export function restablecerContrasenia(datos) {
   return clienteHttp.post('/auth/restablecer', datos)
 }

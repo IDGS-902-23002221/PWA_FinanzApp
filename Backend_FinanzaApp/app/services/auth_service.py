@@ -190,6 +190,50 @@ def solicitar_recuperacion(correo):
     }, 200
 
 
+def _buscar_token_recuperacion(correo, codigo):
+    usuario = db.session.execute(
+        db.select(Usuario).where(Usuario.correo == correo)
+    ).scalar_one_or_none()
+    if usuario is None or usuario.estado not in ("ACTIVO", "INACTIVO"):
+        return None, None
+
+    token = db.session.execute(
+        db.select(TokenRecuperacion).where(
+            TokenRecuperacion.usuarioId == usuario.idUsuario,
+            TokenRecuperacion.hashToken == seguridad.hash_codigo(codigo),
+            TokenRecuperacion.fechaUso.is_(None),
+            TokenRecuperacion.fechaExpiracion > seguridad.ahora_utc(),
+        )
+    ).scalar_one_or_none()
+    return usuario, token
+
+
+def verificar_codigo_recuperacion(correo, codigo):
+    correo = correo.strip().lower() if isinstance(correo, str) else ""
+    codigo = codigo.strip() if isinstance(codigo, str) else ""
+    if not correo or not codigo:
+        return {
+            "ok": False,
+            "mensaje": "El correo y el código son obligatorios.",
+        }, 400
+    if not validacion.correo_valido(correo):
+        return {
+            "ok": False,
+            "mensaje": "El correo no tiene un formato válido.",
+        }, 400
+
+    _, token = _buscar_token_recuperacion(correo, codigo)
+    if token is None:
+        return {
+            "ok": False,
+            "mensaje": "El código no es válido o ya expiró.",
+        }, 400
+    return {
+        "ok": True,
+        "data": None,
+        "mensaje": "Código verificado correctamente.",
+    }, 200
+
 def restablecer(correo, codigo, contrasenia):
     correo = (correo or "").strip().lower()
     faltantes = [
@@ -217,28 +261,13 @@ def restablecer(correo, codigo, contrasenia):
             "ok": False,
             "mensaje": ("La contraseña debe incluir: " + ", ".join(requisitos) + "."),
         }, 400
-    usuario = db.session.execute(
-        db.select(Usuario).where(Usuario.correo == correo)
-    ).scalar_one_or_none()
-    if usuario is None or usuario.estado not in ("ACTIVO", "INACTIVO"):
+    usuario, token = _buscar_token_recuperacion(correo, codigo)
+    if usuario is None or token is None:
         return {
             "ok": False,
             "mensaje": "El código no es válido o ya expiró.",
         }, 400
     ahora = seguridad.ahora_utc()
-    token = db.session.execute(
-        db.select(TokenRecuperacion).where(
-            TokenRecuperacion.usuarioId == usuario.idUsuario,
-            TokenRecuperacion.hashToken == seguridad.hash_codigo(codigo),
-            TokenRecuperacion.fechaUso.is_(None),
-            TokenRecuperacion.fechaExpiracion > ahora,
-        )
-    ).scalar_one_or_none()
-    if token is None:
-        return {
-            "ok": False,
-            "mensaje": "El código no es válido o ya expiró.",
-        }, 400
     # Olvido de contrasenia con cuenta desactivada: se resuelve en un solo paso.
     reactivada = usuario.estado == "INACTIVO"
     if reactivada:
