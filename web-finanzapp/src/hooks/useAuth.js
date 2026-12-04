@@ -2,5 +2,11 @@ import { useContext } from 'react'
 import { AuthContext } from '../context/AuthContext.jsx'
 
 export function useAuth() {
-  return useContext(AuthContext)
+  const contexto = useContext(AuthContext)
+
+  if (!contexto) {
+    throw new Error('useAuth debe usarse dentro de AuthProvider.')
+  }
+
+  return contexto
 }
