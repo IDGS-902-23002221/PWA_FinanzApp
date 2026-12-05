@@ -38,7 +38,7 @@ class ComentarioLanding(db.Model):
         db.Index("IX_COMENTARIO_LANDING_estado_fecha", "estado", "fechaCreacion"),
         db.Index("IX_COMENTARIO_LANDING_ip_fecha", "ip", "fechaCreacion"),
         db.CheckConstraint(
-            "estado IN ('PENDIENTE', 'ATENDIDO', 'ARCHIVADO')",
+            "estado IN ('PENDIENTE', 'EN_PROCESO', 'COMPLETADO', 'ARCHIVADO')",
             name="CK_COMENTARIO_LANDING_estado",
         ),
         db.CheckConstraint(

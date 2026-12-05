@@ -42,6 +42,25 @@ export function AuthProvider({ children }) {
     return nuevaSesion
   }, [])
 
+  const actualizarUsuario = useCallback(
+    (datosActualizados) => {
+      if (!sesion) return
+
+      const usuario = {
+        ...sesion.usuario,
+        ...datosActualizados,
+        // El rol de sesión sigue siendo el normalizado que usa el frontend.
+        rol: sesion.usuario.rol,
+      }
+
+      const sesionActualizada = { ...sesion, usuario }
+
+      localStorage.setItem('usuario', JSON.stringify(usuario))
+      setSesion(sesionActualizada)
+    },
+    [sesion],
+  )
+
   const cerrarSesion = useCallback(async () => {
     try {
       await cerrarSesionApi()
@@ -74,8 +93,9 @@ export function AuthProvider({ children }) {
       iniciarSesion,
       cerrarSesion,
       finalizarCambioContrasenia,
+      actualizarUsuario,
     }),
-    [sesion, iniciarSesion, cerrarSesion, finalizarCambioContrasenia],
+    [sesion, iniciarSesion, cerrarSesion, finalizarCambioContrasenia, actualizarUsuario],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>

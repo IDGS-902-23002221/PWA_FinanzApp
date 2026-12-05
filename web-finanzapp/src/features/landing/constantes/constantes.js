@@ -1,8 +1,7 @@
 import { IconoCalendario, IconoEstrella, IconoPersonas } from '../../../components/ui/Iconos.jsx'
 
 export const APK_URL = import.meta.env.VITE_APK_URL || 'https://github.com/IDGS-802-23002541/FinanzApp/releases/latest/download/finanzapp.apk'
-export const VIDEO_DEMO = 'https://videos.pexels.com/video-files/6700653/6700653-hd_1280_720_25fps.mp4'
-export const POSTER_DEMO = 'https://images.pexels.com/videos/6700653/accountant-accounting-adult-banknote-6700653.jpeg?auto=compress&cs=tinysrgb&w=1280'
+export const VIDEO_DEMO = 'https://www.youtube-nocookie.com/embed/mni_OsB4L40'
 
 export const PETROLEO = 'var(--paleta-petroleo)'
 export const BLANCO = 'var(--paleta-blanco)'

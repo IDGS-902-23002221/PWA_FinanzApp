@@ -13,7 +13,7 @@ from flask import Flask, g, jsonify, send_from_directory, request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.extensions import db, jwt
+from app.extensions import db, jwt, migrate
 from app.observabilidad import configurar_logs
 
 
@@ -22,6 +22,7 @@ def create_app():
     app.config.from_object("config.Config")
 
     db.init_app(app)
+    migrate.init_app(app, db, compare_type=True)
     jwt.init_app(app)
     configurar_logs(app)
 

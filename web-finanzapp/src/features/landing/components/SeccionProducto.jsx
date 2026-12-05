@@ -14,7 +14,7 @@ export default function SeccionProducto() {
       id="producto"
       sx={{
         ...contenedor,
-        py: { xs: 6, md: 9 },
+        py: { xs: 3, md: 6 },
         borderTop: '1px solid var(--color-borde)',
       }}
     >
