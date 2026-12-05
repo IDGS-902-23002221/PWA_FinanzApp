@@ -13,6 +13,7 @@ const SECCIONES = [
   { valor: 'contribuyentes', etiqueta: 'Contribuyentes' },
   { valor: 'invitacion', etiqueta: 'Invitación QR' },
   { valor: 'pagos', etiqueta: 'Pagos recurrentes' },
+  { valor: 'cierre', etiqueta: 'Cierre y balance' },
 ]
 
 function DetalleCartera() {
@@ -37,7 +38,10 @@ function DetalleCartera() {
   }
 
   const sinPagos = cartera.categoria === 'Viaje' || cartera.categoria === 'Evento'
-  const secciones = SECCIONES.filter((s) => s.valor !== 'pagos' || !sinPagos)
+  const esHogar = cartera.categoria === 'Hogar'
+  const secciones = SECCIONES.filter(
+    (s) => (s.valor !== 'pagos' || !sinPagos) && (s.valor !== 'cierre' || !esHogar),
+  )
   const segmento = location.pathname.split('/').pop()
   const seccion = secciones.some((s) => s.valor === segmento) ? segmento : 'resumen'
   const recargar = () => setRecarga((n) => n + 1)

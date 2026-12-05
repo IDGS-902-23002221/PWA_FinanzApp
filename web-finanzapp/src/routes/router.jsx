@@ -16,6 +16,7 @@ import TransaccionesCartera from '../features/transacciones/pages/TransaccionesC
 import ColaboradoresCartera from '../features/colaboradores/pages/ColaboradoresCartera.jsx'
 import InvitacionCartera from '../features/invitaciones/pages/InvitacionCartera.jsx'
 import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
+import CierreBalance from '../features/balance/pages/CierreBalance.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
                   { path: 'contribuyentes', element: <ColaboradoresCartera /> },
                   { path: 'invitacion', element: <InvitacionCartera /> },
                   { path: 'pagos', element: <PagosCartera /> },
+                  { path: 'cierre', element: <CierreBalance /> },
                 ],
               },
             ],
