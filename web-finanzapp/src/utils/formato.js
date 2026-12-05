@@ -1,6 +1,4 @@
-// Formateo de montos (MXN) bajo la configuración es-MX.
-
-const formateadorMoneda = new Intl.NumberFormat('es-MX', {
+﻿const formateadorMoneda = new Intl.NumberFormat('es-MX', {
   style: 'currency',
   currency: 'MXN',
 })
@@ -15,20 +13,15 @@ export function formatearMonto(monto) {
   return formateadorMoneda.format(monto)
 }
 
-export function formatearFecha(fecha){
-  if(!fecha) return '-'
-  // Si viene como YYYY-MM-DD, se arma la fecha local a mano.
+export function formatearFecha(fecha) {
+  if (!fecha) return '—'
+
   if (typeof fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
     const [anio, mes, dia] = fecha.split('-').map(Number)
     return formateadorFecha.format(new Date(anio, mes - 1, dia))
   }
 
-
-  // Si viene con hora, se convierte normal.
-  const fechaObjeto = new Date(fecha)
-  if (Number.isNaN(fechaObjeto.getTime())) return '-'
-  return formateadorFecha.format(fechaObjeto)
-
+  return formateadorFecha.format(new Date(fecha))
 }
 
 // pasa una fecha local a YYYY-MM-DD

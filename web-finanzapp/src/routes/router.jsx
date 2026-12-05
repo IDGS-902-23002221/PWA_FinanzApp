@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+﻿import { createBrowserRouter, Navigate } from 'react-router-dom'
 import ProtectedRoute from '../routes/ProtectedRoute.jsx'
 import RoleRoute from '../routes/RoleRoute.jsx'
 import PanelLayout from '../layouts/PanelLayout.jsx'
@@ -9,8 +9,16 @@ import RecuperarContrasenia from '../features/auth/pages/RecuperarContrasenia.js
 import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
-import Carteras from '../features/carteras/pages/Lista.jsx'
 import Reportes from '../features/reportes/pages/Reportes.jsx'
+import ListaCarteras from '../features/carteras/pages/ListaCarteras.jsx'
+import DetalleCartera from '../features/carteras/pages/DetalleCartera.jsx'
+import ResumenCartera from '../features/carteras/pages/ResumenCartera.jsx'
+import TransaccionesCartera from '../features/transacciones/pages/TransaccionesCartera.jsx'
+import ColaboradoresCartera from '../features/colaboradores/pages/ColaboradoresCartera.jsx'
+import InvitacionCartera from '../features/invitaciones/pages/InvitacionCartera.jsx'
+import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
+import CierreBalance from '../features/balance/pages/CierreBalance.jsx'
+import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
 import { ROLES } from '../utils/constants.js'
@@ -30,12 +38,29 @@ export const router = createBrowserRouter([
         element: <CambioContrasenia />,
       },
       {
+        element: <PanelLayout />,
+        children: [{ path: '/ajustes', element: <Ajustes /> }],
+      },
+      {
         element: <RoleRoute roles={[ROLES.CLIENTE]} />,
         children: [
           {
             element: <PanelLayout />,
             children: [
-              { path: '/carteras', element: <Carteras /> },
+              { path: '/carteras', element: <ListaCarteras /> },
+              {
+                path: '/carteras/:id',
+                element: <DetalleCartera />,
+                children: [
+                  { index: true, element: <Navigate to="resumen" replace /> },
+                  { path: 'resumen', element: <ResumenCartera /> },
+                  { path: 'transacciones', element: <TransaccionesCartera /> },
+                  { path: 'contribuyentes', element: <ColaboradoresCartera /> },
+                  { path: 'invitacion', element: <InvitacionCartera /> },
+                  { path: 'pagos', element: <PagosCartera /> },
+                  { path: 'cierre', element: <CierreBalance /> },
+                ],
+              },
               { path: '/reportes', element: <Reportes /> },
             ],
           },

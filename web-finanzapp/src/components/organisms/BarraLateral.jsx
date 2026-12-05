@@ -116,7 +116,7 @@ export default function BarraLateral({
       </Box>
 
       <Box sx={{ borderTop: '1px solid var(--color-borde)', p: 2 }}>
-        <PerfilUsuario usuario={usuario} />
+        <PerfilUsuario usuario={usuario}/>
         <Button
           fullWidth
           size="small"
