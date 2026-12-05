@@ -23,6 +23,14 @@ export const sxBotonCompacto = {
   textTransform: 'none',
 }
 
+export const sxBotonPanel = {
+  px: 2,
+  borderRadius: 'var(--radio-md)',
+  fontSize: '0.875rem',
+  fontWeight: 600,
+  textTransform: 'none',
+}
+
 export const sxChip = {
   height: 'var(--altura-control-sm)',
   px: 1.5,

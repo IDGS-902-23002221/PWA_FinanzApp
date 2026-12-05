@@ -12,6 +12,7 @@ const SECCIONES = [
   { valor: 'transacciones', etiqueta: 'Transacciones' },
   { valor: 'contribuyentes', etiqueta: 'Contribuyentes' },
   { valor: 'invitacion', etiqueta: 'Invitación QR' },
+  { valor: 'pagos', etiqueta: 'Pagos recurrentes' },
 ]
 
 function DetalleCartera() {
@@ -35,8 +36,10 @@ function DetalleCartera() {
     return <Alert severity="info">Cartera no disponible.</Alert>
   }
 
+  const sinPagos = cartera.categoria === 'Viaje' || cartera.categoria === 'Evento'
+  const secciones = SECCIONES.filter((s) => s.valor !== 'pagos' || !sinPagos)
   const segmento = location.pathname.split('/').pop()
-  const seccion = SECCIONES.some((s) => s.valor === segmento) ? segmento : 'resumen'
+  const seccion = secciones.some((s) => s.valor === segmento) ? segmento : 'resumen'
   const recargar = () => setRecarga((n) => n + 1)
   const apariencia = aparienciaCategoria(cartera.categoria)
 
@@ -114,7 +117,7 @@ function DetalleCartera() {
         allowScrollButtonsMobile
         sx={{ borderBottom: '1px solid var(--color-borde)' }}
       >
-        {SECCIONES.map((item) => (
+        {secciones.map((item) => (
           <Tab key={item.valor} value={item.valor} label={item.etiqueta} />
         ))}
       </Tabs>
