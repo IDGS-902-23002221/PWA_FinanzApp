@@ -11,6 +11,7 @@ const SECCIONES = [
   { valor: 'resumen', etiqueta: 'Resumen' },
   { valor: 'transacciones', etiqueta: 'Transacciones' },
   { valor: 'contribuyentes', etiqueta: 'Contribuyentes' },
+  { valor: 'invitacion', etiqueta: 'Invitación QR' },
 ]
 
 function DetalleCartera() {

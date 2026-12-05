@@ -14,6 +14,7 @@ import DetalleCartera from '../features/carteras/pages/DetalleCartera.jsx'
 import ResumenCartera from '../features/carteras/pages/ResumenCartera.jsx'
 import TransaccionesCartera from '../features/transacciones/pages/TransaccionesCartera.jsx'
 import ColaboradoresCartera from '../features/colaboradores/pages/ColaboradoresCartera.jsx'
+import InvitacionCartera from '../features/invitaciones/pages/InvitacionCartera.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
                   { path: 'resumen', element: <ResumenCartera /> },
                   { path: 'transacciones', element: <TransaccionesCartera /> },
                   { path: 'contribuyentes', element: <ColaboradoresCartera /> },
+                  { path: 'invitacion', element: <InvitacionCartera /> },
                 ],
               },
             ],
