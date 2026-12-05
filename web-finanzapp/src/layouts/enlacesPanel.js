@@ -1,13 +1,38 @@
-import { PANEL_POR_ROL, ROLES } from '../utils/constants.js'
+﻿import { PANEL_POR_ROL, ROLES } from '../utils/constants.js'
+
+const ENLACE_AJUSTES = {
+  ruta: '/ajustes',
+  texto: 'Ajustes',
+  grupo: 'Cuenta',
+  exacto: true,
+}
 
 export const ENLACES_PANEL = {
   [ROLES.CLIENTE]: [
-    { ruta: PANEL_POR_ROL[ROLES.CLIENTE], texto: 'Carteras', grupo: 'Principal', exacto: true },
+    {
+      ruta: PANEL_POR_ROL[ROLES.CLIENTE],
+      texto: 'Carteras',
+      grupo: 'Principal',
+      exacto: true,
+    },
+    ENLACE_AJUSTES,
   ],
   [ROLES.ADMIN]: [
-    { ruta: PANEL_POR_ROL[ROLES.ADMIN], texto: 'Inicio', grupo: 'Principal', exacto: true },
+    {
+      ruta: PANEL_POR_ROL[ROLES.ADMIN],
+      texto: 'Inicio',
+      grupo: 'Principal',
+      exacto: true,
+    },
+    ENLACE_AJUSTES,
   ],
   [ROLES.TRABAJADOR]: [
-    { ruta: PANEL_POR_ROL[ROLES.TRABAJADOR], texto: 'Tickets', grupo: 'Principal', exacto: true },
+    {
+      ruta: PANEL_POR_ROL[ROLES.TRABAJADOR],
+      texto: 'Tickets',
+      grupo: 'Principal',
+      exacto: true,
+    },
+    ENLACE_AJUSTES,
   ],
 }

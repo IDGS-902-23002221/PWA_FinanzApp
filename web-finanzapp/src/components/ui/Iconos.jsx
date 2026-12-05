@@ -100,3 +100,18 @@ export function IconoCalendario(props) {
     </SvgIcon>
   )
 }
+
+export function IconoCandado(props) {
+  return (
+    <SvgIcon {...props}>
+      <path
+        d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </SvgIcon>
+  )
+}

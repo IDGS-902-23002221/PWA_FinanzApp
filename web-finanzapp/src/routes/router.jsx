@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+﻿import { createBrowserRouter } from 'react-router-dom'
 import ProtectedRoute from '../routes/ProtectedRoute.jsx'
 import RoleRoute from '../routes/RoleRoute.jsx'
 import PanelLayout from '../layouts/PanelLayout.jsx'
@@ -10,6 +10,7 @@ import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
 import Carteras from '../features/carteras/pages/Lista.jsx'
+import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
 import { ROLES } from '../utils/constants.js'
@@ -27,6 +28,10 @@ export const router = createBrowserRouter([
       {
         path: '/cambiar-contrasenia',
         element: <CambioContrasenia />,
+      },
+      {
+        element: <PanelLayout />,
+        children: [{ path: '/ajustes', element: <Ajustes /> }],
       },
       {
         element: <RoleRoute roles={[ROLES.CLIENTE]} />,
