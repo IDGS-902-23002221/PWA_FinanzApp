@@ -4,11 +4,8 @@ import { IconoCalendario,IconoFlechaDerecha,IconoLapiz,IconoPapelera,} from '../
 import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import { aparienciaCategoria } from '../utils/aparienciaCategoria.js'
 
-const ESTILO_ROL = {
-  Propietario: { backgroundColor: 'var(--color-superficie-suave)',color: 'var(--color-texto-secundario)',
-  },
-  Colaborador: {backgroundColor: 'var(--color-seleccion)',color: 'var(--color-seleccion-texto)',
-  },
+const ESTILO_ROL = { Propietario: { backgroundColor: 'var(--color-superficie-suave)',color: 'var(--color-texto-secundario)', },
+  Colaborador: {backgroundColor: 'var(--color-seleccion)',color: 'var(--color-seleccion-texto)',},
 }
 
 function Etiqueta({ children, sx }) {
