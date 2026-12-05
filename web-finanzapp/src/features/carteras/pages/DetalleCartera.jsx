@@ -10,6 +10,7 @@ import DialogoNuevaTransaccion from '../../transacciones/components/DialogoNueva
 const SECCIONES = [
   { valor: 'resumen', etiqueta: 'Resumen' },
   { valor: 'transacciones', etiqueta: 'Transacciones' },
+  { valor: 'contribuyentes', etiqueta: 'Contribuyentes' },
 ]
 
 function DetalleCartera() {
