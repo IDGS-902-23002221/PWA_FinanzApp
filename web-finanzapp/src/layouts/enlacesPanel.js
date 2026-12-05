@@ -24,6 +24,11 @@ export const ENLACES_PANEL = {
       grupo: 'Principal',
       exacto: true,
     },
+    {
+      ruta: '/admin/comentarios',
+      texto: 'Buzón',
+      grupo: 'Principal',
+    },
     ENLACE_AJUSTES,
   ],
   [ROLES.TRABAJADOR]: [
