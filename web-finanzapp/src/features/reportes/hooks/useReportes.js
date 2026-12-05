@@ -17,9 +17,10 @@ export default function useReportes(){
 
         async function cargarCarteras() {
             try{
-                const activas = await filtrarCarteras({ estado: 'ACTIVA'})
-                const finalizadas = await filtrarCarteras({ estado:'FINALIZADA'})
-                const propias = [...activas, ...finalizadas].filter((cartera) => cartera.rol === 'PROPIETARIO',)
+                const activas = await filtrarCarteras({ estado: 'ACTIVA' })
+                const finalizadas = await filtrarCarteras({ estado: 'FINALIZADA' })
+                const todas = [...activas.carteras, ...finalizadas.carteras]
+                const propias = todas.filter((cartera) => cartera.rol === 'Propietario')
                 if (vigente) setCarteras(propias)
             }catch{
                 if(vigente) setCarteras([])

@@ -1,5 +1,5 @@
 import { Alert, Stack, Typography } from '@mui/material'
-import EncabezadoPagina from '../../../components/atoms/EncabezadoPagina.jsx'
+import EncabezadoPagina from '../../../components/organisms/EncabezadoPagina.jsx'
 import FiltrosReporte from '../components/FiltrosReporte.jsx'
 import useReportes from '../hooks/useReportes.js'
 
