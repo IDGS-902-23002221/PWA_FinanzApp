@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { filtrarCarteras, listarPeriodos} from '../../carteras/services/carterasApi.js'
-import { obtenerVistaPreviaReporte } from '../services/reportesApi.js'
+import { descargarReporte, obtenerVistaPreviaReporte } from '../services/reportesApi.js'
 import { ETIQUETAS_TIPO, FILTROS_INICIALES, ORDEN_TIPOS} from '../constantes.js'
 import { construirFiltros, idPeriodoDePreset } from '../filtros.js'
 
@@ -10,6 +10,7 @@ export default function useReportes(){
     const [filtros, setFiltros] = useState(FILTROS_INICIALES)
     const [reporte, setReporte] = useState(null)
     const [error, setError] = useState('')
+    const [exportando, setExportando] = useState('')
 
     // carga solo las carteras donde el usuario es propietario  
     useEffect(() => {
@@ -125,6 +126,20 @@ export default function useReportes(){
         return { ...actuales, [campo]: valor }
     })
   }
+
+  async function exportar(formato) {
+    setExportando(formato)
+    setError('')
+
+    try {
+        await descargarReporte(construirFiltros(filtros), formato)
+    } catch (fallo) {
+        setError(fallo.message)
+    } finally {
+        setExportando('')
+    }
+}
+
   const cargando = consultaLista && !reporte && !error
 
   return {
@@ -136,6 +151,8 @@ export default function useReportes(){
     cargando,
     opcionesTipo,
     cambiarFiltro,
+    exportando,
+    exportar,
   }
 
 }

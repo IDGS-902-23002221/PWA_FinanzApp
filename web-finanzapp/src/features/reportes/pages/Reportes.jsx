@@ -20,6 +20,8 @@ export default function Reportes(){
         cargando,
         opcionesTipo,
         cambiarFiltro,
+        exportando,
+        exportar,
     } = useReportes()
 
     return(
@@ -35,6 +37,9 @@ export default function Reportes(){
             carterasFiltradas={carterasFiltradas}
             periodos={periodos}
             onChange={cambiarFiltro}
+            exportando={exportando}
+            hayDatos={reporte?.hayDatos}
+            onExportar={exportar}        
             />
 
             {error && <Alert severity="error">{error}</Alert>}

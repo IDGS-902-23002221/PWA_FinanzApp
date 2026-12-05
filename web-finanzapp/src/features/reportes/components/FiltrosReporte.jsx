@@ -1,8 +1,9 @@
-import { Box, ListSubheader, MenuItem } from '@mui/material'
+import { Box, ListSubheader, MenuItem, Stack } from '@mui/material'
 import CampoTexto from '../../../components/atoms/CampoTexto.jsx'
 import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import { PRESETS } from '../constantes.js'
 import { formatearFecha } from '../../../utils/formato.js'
+import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 
 export default function FiltrosReporte({
     filtros,
@@ -10,6 +11,9 @@ export default function FiltrosReporte({
     carterasFiltradas,
     periodos,
     onChange,
+    exportando,
+    hayDatos,
+    onExportar,
 }){
     // Mensaje de ayuda del periodo.
     let ayudaPeriodo = 'Primero elige una cartera.'
@@ -117,6 +121,32 @@ export default function FiltrosReporte({
                     </>
                 )}
             </Box>
+            <Stack
+                direction="row"
+                spacing={1}
+                useFlexGap
+                sx={{ mt: 2, flexWrap: 'wrap' }}
+            >
+                <BotonAccion
+                    variant="outlined"
+                    disabled={!hayDatos || Boolean(exportando)}
+                    cargando={exportando === 'CSV'}
+                    textoCargando="Generando..."
+                    onClick={() => onExportar('CSV')}
+                >
+                    Exportar CSV
+                </BotonAccion>
+
+                <BotonAccion
+                    variant="outlined"
+                    disabled={!hayDatos || Boolean(exportando)}
+                    cargando={exportando === 'PDF'}
+                    textoCargando="Generando..."
+                    onClick={() => onExportar('PDF')}
+                >
+                    Exportar PDF
+                </BotonAccion>
+            </Stack>
         </Tarjeta>
     )
 }

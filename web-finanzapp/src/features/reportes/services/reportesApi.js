@@ -1,4 +1,5 @@
 import { clienteHttp } from "../../../services/clienteHttp.js";
+import { descargarBlob } from "../../../utils/descargas.js";
 
 function construirQuery(filtros ={}){
     const params = new URLSearchParams()
@@ -20,3 +21,14 @@ export async function obtenerVistaPreviaReporte(filtros ={}){
     const {data} = await clienteHttp.get(ruta)
     return data
 } 
+
+export async function descargarReporte(filtros = {}, formato = 'CSV') {
+    const query = construirQuery(filtros)
+    const parametros = `${query ? `${query}&` : ''}formato=${encodeURIComponent(formato)}`
+
+    const { blob, nombre } = await clienteHttp.archivo(
+        `/reportes/exportar?${parametros}`,
+    )
+
+    descargarBlob(blob, nombre || `reporte.${formato.toLowerCase()}`)
+}
