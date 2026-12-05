@@ -1,21 +1,19 @@
 import { Suspense, lazy, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Alert, Box, Button, Stack } from '@mui/material'
-import TarjetaCartera from '../components/TarjetaCartera.jsx'
+import { Button, Stack } from '@mui/material'
 import FiltrosCarteras from '../components/FiltrosCarteras.jsx'
+import ContenidoListaCarteras from '../components/ContenidoListaCarteras.jsx'
 import useCarteras from '../hooks/useCarteras.js'
 import EncabezadoPagina from '../../../components/organisms/EncabezadoPagina.jsx'
-import Cargando from '../../../components/molecules/Cargando.jsx'
-import EstadoVacio from '../../../components/molecules/EstadoVacio.jsx'
 import { IconoMas } from '../../../components/ui/Iconos.jsx'
-import { sxBotonContorneado, sxBotonPrimario } from '../../../styles/estilosBotones.js'
+import { sxBotonPrimario } from '../../../styles/estilosBotones.js'
 
-const DialogoNuevaCartera = lazy(() => import('../components/DialogoNuevaCartera.jsx'))
-const DialogoInactivarCartera = lazy(  () => import('../components/DialogoInactivarCartera.jsx'),)
+const DialogoNuevaCartera = lazy(() => import('../components/DialogoNuevaCartera.jsx'),)
+const DialogoInactivarCartera = lazy(() => import('../components/DialogoInactivarCartera.jsx'),)
 
 function ListaCarteras() {
   const navegar = useNavigate()
-  const { carteras,filtros,texto, setTexto,totales,cargando,error, hayFiltros,cambiarFiltro, alternarRol,alternarEstado,limpiarFiltros,recargar,} = useCarteras()
+  const { carteras,filtros,texto, setTexto, totales, cargando, error, hayFiltros, cambiarFiltro, alternarRol, alternarEstado, limpiarFiltros,recargar, } = useCarteras()
   const [dialogoAbierto, setDialogoAbierto] = useState(false)
   const [editando, setEditando] = useState(null)
   const [porInactivar, setPorInactivar] = useState(null)
@@ -24,11 +22,10 @@ function ListaCarteras() {
     limpiarFiltros()
     recargar()
   }
-  const manejarEditada = () => { setEditando(null)
+  const manejarEditada = () => {setEditando(null)
     recargar()
   }
-
-  const manejarInactivada = () => { setPorInactivar(null)
+  const manejarInactivada = () => {setPorInactivar(null)
     recargar()
   }
 
@@ -61,63 +58,18 @@ function ListaCarteras() {
       />
 
       <Stack spacing={2.5}>
-        {cargando ? (
-          <Cargando variante="tarjetas" tarjetas={6} />
-        ) : error ? (
-          <Alert
-            severity="error"
-            action={
-              <Button color="inherit" size="small" onClick={recargar}>
-                Reintentar
-              </Button>
-            }
-          >
-            {error}
-          </Alert>
-        ) : carteras.length === 0 ? (
-          <EstadoVacio
-            titulo={hayFiltros ? 'Sin resultados' : 'Sin carteras'}
-            descripcion={
-              hayFiltros
-                ? 'Sin resultados con los filtros aplicados.'
-                : 'Aún no tienes carteras activas.'
-            }
-            accion={
-              hayFiltros ? (
-                <Button variant="outlined" onClick={limpiarFiltros} sx={sxBotonContorneado}>
-                  Limpiar filtros
-                </Button>
-              ) : (
-                <Button
-                  variant="contained"
-                  startIcon={<IconoMas sx={{ fontSize: 16 }} />}
-                  onClick={() => setDialogoAbierto(true)}
-                  sx={sxBotonPrimario}
-                >
-                  Crear cartera
-                </Button>
-              )
-            }
-          />
-        ) : (
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(min(300px, 100%), 1fr))',
-              gap: 2.5,
-            }}
-          >
-            {carteras.map((cartera) => (
-              <TarjetaCartera
-                key={cartera.id}
-                {...cartera}
-                onAbrir={() => navegar(`/carteras/${cartera.id}`)}
-                onEditar={() => setEditando(cartera)}
-                onInactivar={() => setPorInactivar(cartera)}
-              />
-            ))}
-          </Box>
-        )}
+        <ContenidoListaCarteras
+          carteras={carteras}
+          cargando={cargando}
+          error={error}
+          hayFiltros={hayFiltros}
+          limpiarFiltros={limpiarFiltros}
+          recargar={recargar}
+          onAbrir={(cartera) => navegar(`/carteras/${cartera.id}`)}
+          onEditar={setEditando}
+          onInactivar={setPorInactivar}
+          onCrear={() => setDialogoAbierto(true)}
+        />
       </Stack>
 
       {dialogoAbierto && (
@@ -151,4 +103,5 @@ function ListaCarteras() {
     </Stack>
   )
 }
+
 export default ListaCarteras

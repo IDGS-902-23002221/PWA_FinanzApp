@@ -1,4 +1,4 @@
-﻿import { createBrowserRouter } from 'react-router-dom'
+﻿import { createBrowserRouter, Navigate } from 'react-router-dom'
 import ProtectedRoute from '../routes/ProtectedRoute.jsx'
 import RoleRoute from '../routes/RoleRoute.jsx'
 import PanelLayout from '../layouts/PanelLayout.jsx'
@@ -10,6 +10,8 @@ import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
 import ListaCarteras from '../features/carteras/pages/ListaCarteras.jsx'
+import DetalleCartera from '../features/carteras/pages/DetalleCartera.jsx'
+import ResumenCartera from '../features/carteras/pages/ResumenCartera.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
@@ -38,7 +40,17 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <PanelLayout />,
-            children: [{ path: '/carteras', element: <ListaCarteras /> }],
+            children: [
+              { path: '/carteras', element: <ListaCarteras /> },
+              {
+                path: '/carteras/:id',
+                element: <DetalleCartera />,
+                children: [
+                  { index: true, element: <Navigate to="resumen" replace /> },
+                  { path: 'resumen', element: <ResumenCartera /> },
+                ],
+              },
+            ],
           },
         ],
       },

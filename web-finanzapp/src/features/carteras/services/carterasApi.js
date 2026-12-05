@@ -25,6 +25,7 @@ const ROL_EN_PANTALLA = {
   PROPIETARIO: 'Propietario',
   COLABORADOR: 'Colaborador',
 }
+
 function aVistaCartera(cartera) {
   const { fechaInicio, fechaFin } = cartera
 
@@ -46,6 +47,55 @@ function aVistaCartera(cartera) {
   }
 }
 
+function aVistaColaborador(persona) {
+  return {
+    idUsuario: persona.idUsuario,
+    nombre: persona.nombre,
+    iniciales: persona.iniciales,
+    rol: ROL_EN_PANTALLA[persona.rol] ?? persona.rol,
+  }
+}
+
+function aVistaDetalle(cartera) {
+  return {
+    ...aVistaCartera(cartera),
+    presupuestoInicial: cartera.presupuestoInicial ?? 0,
+    administrador: cartera.administrador ?? '',
+    inicialesAdministrador: cartera.inicialesAdministrador ?? '',
+    colaboradores: (cartera.colaboradores ?? []).map(aVistaColaborador),
+    resumen: cartera.resumen ?? {
+      presupuestoInicial: cartera.presupuestoInicial ?? 0,
+      totalIngresos: 0,
+      totalGastos: 0,
+      saldo: 0,
+      disponiblePresupuesto: 0,
+    },
+    resumenPeriodo: cartera.resumenPeriodo ?? null,
+    series: cartera.series ?? { ingresosVsEgresos: [], gastosPorCategoria: [] },
+    balance: cartera.balance ?? null,
+    fechaCierre: cartera.fechaCierre ?? null,
+  }
+}
+
+export async function obtenerCartera(id, opciones = {}) {
+  let periodoId
+  let desde
+  let hasta
+  if (typeof opciones === 'string' || typeof opciones === 'number') {
+    periodoId = opciones
+  } else {
+    ;({ periodoId, desde, hasta } = opciones)
+  }
+  const params = new URLSearchParams()
+  if (periodoId) params.append('periodoId', String(periodoId))
+  if (desde) params.append('desde', desde)
+  if (hasta) params.append('hasta', hasta)
+  const query = params.toString()
+
+  const { data } = await clienteHttp.get(`/carteras/${id}${query ? `?${query}` : ''}`)
+  return aVistaDetalle(data)
+}
+
 export async function filtrarCarteras(filtros = {}) {
   const params = new URLSearchParams()
   const { estado, tipo, rol, busqueda } = filtros
@@ -61,11 +111,9 @@ export async function filtrarCarteras(filtros = {}) {
   )
   return { carteras: data.map(aVistaCartera), totales }
 }
-
 export function admitePeriodo(categoria) {
   return categoria !== 'Hogar'
 }
-
 export async function crearCartera({
   nombre,
   categoria,
@@ -89,14 +137,21 @@ export async function crearCartera({
   return data
 }
 
+export async function listarPeriodos(idCartera) {
+  const { data } = await clienteHttp.get(`/carteras/${idCartera}/periodos`)
+  return data
+}
+
 export async function editarCartera(
   idCartera,
   { nombre, categoria, descripcion, presupuesto, fechaInicio, fechaFin },
 ) {
   const conPeriodo = admitePeriodo(categoria)
+
   const { data } = await clienteHttp.put(`/carteras/${idCartera}`, {
     nombre: nombre.trim(),
     descripcion: descripcion.trim(),
+    // Hogar no maneja presupuesto ni fechas: se limpian con 0 y null
     presupuestoInicial: conPeriodo ? Number(presupuesto || 0) : 0,
     fechaInicio: conPeriodo ? fechaInicio || null : null,
     fechaFin: conPeriodo ? fechaFin || null : null,

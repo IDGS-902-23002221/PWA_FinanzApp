@@ -1,7 +1,8 @@
 import Avatar from '@mui/material/Avatar'
 
-export default function IconoAvatar({ nombre = '', apellido = '', foto, tamano = 36 }) {
-  const inicial = (nombre.trim().charAt(0) + apellido.trim().charAt(0)).toUpperCase() || 'US'
+export default function IconoAvatar({ nombre = '', apellido = '', iniciales, foto, tamano = 36 }) {
+  const inicial =
+    iniciales ?? ((nombre.trim().charAt(0) + apellido.trim().charAt(0)).toUpperCase() || 'US')
 
   return (
     <Avatar
