@@ -1,5 +1,5 @@
-import { clienteHttp } from '../../services/clienteHttp.js'
-import { descargarBlob } from '../../utils/descargas.js'
+import { clienteHttp } from '../../../services/clienteHttp.js'
+import { descargarBlob } from '../../../utils/descargas.js'
 
 export async function obtenerMetricas() {
   const { data } = await clienteHttp.get('/admin/metricas')
