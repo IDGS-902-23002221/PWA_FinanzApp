@@ -10,6 +10,7 @@ import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
 import Carteras from '../features/carteras/pages/Lista.jsx'
+import Reportes from '../features/reportes/pages/Reportes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
 import { ROLES } from '../utils/constants.js'
@@ -33,7 +34,10 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <PanelLayout />,
-            children: [{ path: '/carteras', element: <Carteras /> }],
+            children: [
+              { path: '/carteras', element: <Carteras /> },
+              { path: '/reportes', element: <Reportes /> },
+            ],
           },
         ],
       },
