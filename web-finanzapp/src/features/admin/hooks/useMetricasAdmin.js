@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { obtenerMetricas } from '../api.js'
+import { obtenerMetricas } from '../services/adminApi.js'
 
 export default function useMetricasAdmin() {
   const [metricas, setMetricas] = useState(null)

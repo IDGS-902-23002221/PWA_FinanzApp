@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { descargarRegistrosCsv, obtenerRegistros } from '../api.js'
+import { descargarRegistrosCsv, obtenerRegistros } from '../services/adminApi.js'
 
 export default function useMonitoreoAdmin() {
   const [registros, setRegistros] = useState([])
