@@ -9,7 +9,7 @@ import RecuperarContrasenia from '../features/auth/pages/RecuperarContrasenia.js
 import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
-import Carteras from '../features/carteras/pages/Lista.jsx'
+import ListaCarteras from '../features/carteras/pages/ListaCarteras.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
@@ -38,7 +38,7 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <PanelLayout />,
-            children: [{ path: '/carteras', element: <Carteras /> }],
+            children: [{ path: '/carteras', element: <ListaCarteras /> }],
           },
         ],
       },
