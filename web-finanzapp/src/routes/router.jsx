@@ -9,6 +9,7 @@ import RecuperarContrasenia from '../features/auth/pages/RecuperarContrasenia.js
 import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
+import Reportes from '../features/reportes/pages/Reportes.jsx'
 import ListaCarteras from '../features/carteras/pages/ListaCarteras.jsx'
 import DetalleCartera from '../features/carteras/pages/DetalleCartera.jsx'
 import ResumenCartera from '../features/carteras/pages/ResumenCartera.jsx'
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
                   { path: 'cierre', element: <CierreBalance /> },
                 ],
               },
+              { path: '/reportes', element: <Reportes /> },
             ],
           },
         ],
