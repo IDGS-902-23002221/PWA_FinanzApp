@@ -7,6 +7,12 @@ const ENLACE_AJUSTES = {
   exacto: true,
 }
 
+const ENLACE_ASISTENTE = {
+  ruta: '/asistente',
+  texto: 'Asistente',
+  grupo: 'Principal',
+}
+
 export const ENLACES_PANEL = {
   [ROLES.CLIENTE]: [
     {
@@ -16,6 +22,7 @@ export const ENLACES_PANEL = {
       exacto: true,
     },
     { ruta: '/reportes', texto: 'Reportes', grupo: 'Principal' },
+    ENLACE_ASISTENTE,
     ENLACE_AJUSTES,
   ],
   [ROLES.ADMIN]: [
@@ -35,6 +42,7 @@ export const ENLACES_PANEL = {
       texto: 'Buzón',
       grupo: 'Principal',
     },
+    ENLACE_ASISTENTE,
     ENLACE_AJUSTES,
   ],
   [ROLES.TRABAJADOR]: [
@@ -44,6 +52,7 @@ export const ENLACES_PANEL = {
       grupo: 'Principal',
       exacto: true,
     },
+    ENLACE_ASISTENTE,
     ENLACE_AJUSTES,
   ],
 }

@@ -1,3 +1,4 @@
+from app.models.asistente import HiloAsistente, MensajeAsistente
 from app.models.cartera import (
     Cartera,
     Categoria,
@@ -20,7 +21,9 @@ __all__ = [
     "Cartera",
     "Categoria",
     "ComentarioLanding",
+    "HiloAsistente",
     "Invitacion",
+    "MensajeAsistente",
     "MiembroCartera",
     "Notificacion",
     "PagoRecEjecucion",
