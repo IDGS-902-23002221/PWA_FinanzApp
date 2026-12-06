@@ -104,9 +104,8 @@ def listar_tickets(
     if responsable in (None, ""):
         responsable = None
     else:
-        responsable, error = validacion.entero_parametro("responsable", responsable, 1)
-        if error:
-            return {"ok": False, "mensaje": error}, 400
+        responsable, error = validacion.entero_parametro("responsable", responsable, 0)
+        if error: return {"ok": False, "mensaje": error}, 400
 
     try:
         desde = validacion.fecha_iso(desde)
@@ -695,15 +694,19 @@ def _filtros_tickets(categoria, prioridad, responsable, desde, hasta):
         filtros.append(Ticket.categoria == categoria)
     if prioridad:
         filtros.append(Ticket.prioridad == prioridad)
-    if responsable:
-        filtros.append(
-            Ticket.idTicket.in_(
-                db.select(AsignacionTicket.ticketId).where(
-                    AsignacionTicket.esActual == db.true(),
-                    AsignacionTicket.trabajadorId == responsable,
+    if responsable is not None:
+        asignados = db.select(AsignacionTicket.ticketId).where(
+            AsignacionTicket.esActual == db.true()
+        )
+        if responsable == 0:
+            # Sin responsable actual.
+            filtros.append(Ticket.idTicket.notin_(asignados))
+        else:
+            filtros.append(
+                Ticket.idTicket.in_(
+                    asignados.where(AsignacionTicket.trabajadorId == responsable)
                 )
             )
-        )
     if desde:
         filtros.append(Ticket.fechaCreacion >= desde)
     if hasta:
