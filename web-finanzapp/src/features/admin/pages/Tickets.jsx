@@ -24,7 +24,7 @@ export default function Tickets(){
     const mostrarPaginacion = totalPaginas > 1
 
     const tituloVacio = hayFiltros ? 'No hay tickets con esos filtros' : 'Todavía no hay tickets'
-    const mensajeVacio = hayFiltros ? 'Probá con otros filtros o limpiá la búsqueda.' : 'Cuando llegue un ticket, va a aparecer acá.'
+    const mensajeVacio = hayFiltros ? 'Prueba con otros filtros o limpia la búsqueda.' : 'Cuando llegue un ticket, va a aparecer aquí.'
 
     const accionVacio = hayFiltros ? (
         <BotonAccion variant="outlined" onClick={limpiarFiltros}>

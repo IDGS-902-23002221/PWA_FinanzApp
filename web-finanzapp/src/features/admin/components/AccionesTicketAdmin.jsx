@@ -4,6 +4,7 @@ import CampoTexto from '../../../components/atoms/CampoTexto.jsx'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { asignarTicket, catalogarTicket, cerrarTicket } from '../services/adminApi.js'
+import { ROLES } from '../../../utils/constants.js'
 
 // opciones que acepta el backend
 export const CATEGORIAS = {
@@ -29,7 +30,7 @@ export default function AccionesTicketAdmin({
     alActualizar,
 }) {
     const { usuario } = useAuth()
-    const esAdmin = usuario?.rol === 'ADMIN'
+    const esAdmin = usuario?.rol === ROLES.ADMIN
 
     const [categoria, setCategoria] = useState(ticket.categoria)
     const [prioridad, setPrioridad] = useState(ticket.prioridad)
@@ -261,7 +262,7 @@ export default function AccionesTicketAdmin({
                         sx={{ alignItems: { xs: 'stretch', sm: 'center' }, mt: 1 }}
                     >
                         <Typography variant="body2">
-                            ¿Seguro que querés cerrar este ticket?
+                            ¿Seguro que quieres cerrar este ticket?
                         </Typography>
 
                         <BotonAccion
