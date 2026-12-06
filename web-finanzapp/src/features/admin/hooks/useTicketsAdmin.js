@@ -44,7 +44,7 @@ export default function useTicketsAdmin() {
                 setSeleccionadoId((actual) => {
                     const existe = (datos.tickets ?? []).some((ticket) => ticket.idTicket === actual)
                     if (existe) return actual
-                    return datos.tickets?.[0]?.idTicket ?? null
+                    return null
                 })
             } catch (fallo) {
                 if (!vigente) return
