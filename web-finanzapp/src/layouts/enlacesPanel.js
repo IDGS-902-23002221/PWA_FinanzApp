@@ -22,6 +22,7 @@ export const ENLACES_PANEL = {
       exacto: true,
     },
     { ruta: '/reportes', texto: 'Reportes', grupo: 'Principal' },
+    { ruta: '/soporte', texto: 'Soporte', grupo: 'Principal' },
     ENLACE_ASISTENTE,
     ENLACE_AJUSTES,
   ],
@@ -40,6 +41,11 @@ export const ENLACES_PANEL = {
     {
       ruta: '/admin/comentarios',
       texto: 'Buzón',
+      grupo: 'Principal',
+    },
+    {
+      ruta: '/admin/tickets',
+      texto: 'Tickets',
       grupo: 'Principal',
     },
     ENLACE_ASISTENTE,

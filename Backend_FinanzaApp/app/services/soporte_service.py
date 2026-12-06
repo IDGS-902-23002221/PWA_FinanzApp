@@ -10,13 +10,13 @@ from app.extensions import db
 from app.models import AsignacionTicket, RespuestaTicket, Ticket, Usuario
 from app.services import notificacion_service
 from app.services import email_service
-from app.services.comentario_service import ROLES_BUZON
 from app.utils import seguridad, validacion
 from app.utils.serializers import iniciales
 
 CATEGORIAS = {"GENERAL", "CUENTA", "CARTERA", "PAGOS", "ERROR", "OTRO"}
 PRIORIDADES = {"BAJA", "MEDIA", "ALTA", "URGENTE"}
 ESTADOS = {"ABIERTO", "EN_PROCESO", "ESPERA", "RESUELTO", "CERRADO"}
+ROLES_STAFF = {"ADMIN", "TRABAJADOR"}
 
 
 def _normalizar_asunto(texto):
@@ -104,9 +104,8 @@ def listar_tickets(
     if responsable in (None, ""):
         responsable = None
     else:
-        responsable, error = validacion.entero_parametro("responsable", responsable, 1)
-        if error:
-            return {"ok": False, "mensaje": error}, 400
+        responsable, error = validacion.entero_parametro("responsable", responsable, 0)
+        if error: return {"ok": False, "mensaje": error}, 400
 
     try:
         desde = validacion.fecha_iso(desde)
@@ -321,25 +320,24 @@ def crear_respuesta(id_ticket, datos):
     if not mensaje:
         return {"ok": False, "mensaje": "El mensaje es obligatorio."}, 400
     if len(mensaje) > 3000:
-        return {
-            "ok": False,
-            "mensaje": "El mensaje no puede exceder los 3000 caracteres.",
-        }, 400
+        return {"ok": False, "mensaje": "El mensaje no puede exceder los 3000 caracteres."}, 400
 
-    # El cliente consulta sus respuestas, pero solo el personal responde.
-    if not _es_staff():
-        return {
-            "ok": False,
-            "mensaje": "Solo el personal de soporte puede responder tickets.",
-        }, 403
-
+    # Primero buscamos el ticket para saber quien es el dueno.
     ticket, error = _buscar_ticket(id_ticket)
     if error:
         return error
 
-    # CA2: no se responde un ticket cerrado (queda de solo lectura).
+    # Un ticket eliminado no se puede responder.
+    if ticket.estado == "ELIMINADO":
+        return {"ok": False, "mensaje": "Ticket no encontrado."}, 404
+
+    # Un ticket cerrado queda de solo lectura.
     if ticket.estado == "CERRADO":
         return {"ok": False, "mensaje": "El ticket está cerrado."}, 409
+
+    # El staff responde cualquiera; el cliente solo el suyo.
+    if not _es_staff() and ticket.usuarioId != current_user.idUsuario:
+        return {"ok": False, "mensaje": "No puedes responder este ticket."}, 403
 
     respuesta = RespuestaTicket(
         ticketId=ticket.idTicket,
@@ -349,14 +347,29 @@ def crear_respuesta(id_ticket, datos):
     )
     try:
         db.session.add(respuesta)
-        # El cliente recibe la notificacion del sistema al responder el staff.
         if ticket.usuarioId != current_user.idUsuario:
+            # El staff respondio: avisamos al cliente.
             notificacion_service.notificar(
                 ticket.usuarioId,
                 "SISTEMA",
                 "Respuesta a tu reporte",
                 f'Tu reporte "{ticket.asunto}" recibio una respuesta.',
             )
+        else:
+            # El cliente respondio: avisamos al trabajador asignado, si hay.
+            asignado = db.session.execute(
+                db.select(AsignacionTicket.trabajadorId).where(
+                    AsignacionTicket.ticketId == ticket.idTicket,
+                    AsignacionTicket.esActual == db.true(),
+                )
+            ).scalar_one_or_none()
+            if asignado is not None:
+                notificacion_service.notificar(
+                    asignado,
+                    "SISTEMA",
+                    "Nueva respuesta del cliente",
+                    f'El reporte "{ticket.asunto}" tiene una respuesta nueva.',
+                )
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
@@ -650,7 +663,7 @@ def _validar_catalogo(datos):
 
 
 def _es_staff():
-    return current_user.rolGlobal in ROLES_BUZON
+    return current_user.rolGlobal in ROLES_STAFF
 
 
 def _filtros_visibilidad(usuario):
@@ -681,15 +694,19 @@ def _filtros_tickets(categoria, prioridad, responsable, desde, hasta):
         filtros.append(Ticket.categoria == categoria)
     if prioridad:
         filtros.append(Ticket.prioridad == prioridad)
-    if responsable:
-        filtros.append(
-            Ticket.idTicket.in_(
-                db.select(AsignacionTicket.ticketId).where(
-                    AsignacionTicket.esActual == db.true(),
-                    AsignacionTicket.trabajadorId == responsable,
+    if responsable is not None:
+        asignados = db.select(AsignacionTicket.ticketId).where(
+            AsignacionTicket.esActual == db.true()
+        )
+        if responsable == 0:
+            # Sin responsable actual.
+            filtros.append(Ticket.idTicket.notin_(asignados))
+        else:
+            filtros.append(
+                Ticket.idTicket.in_(
+                    asignados.where(AsignacionTicket.trabajadorId == responsable)
                 )
             )
-        )
     if desde:
         filtros.append(Ticket.fechaCreacion >= desde)
     if hasta:
