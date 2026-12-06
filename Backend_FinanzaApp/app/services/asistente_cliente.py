@@ -65,6 +65,8 @@ def completar(instrucciones, historial, herramientas, sesion, al_fragmento=None)
                     respuesta.text[:500],
                 )
                 return None
+            # Sin charset en SSE, requests cae a latin-1 y rompe acentos.
+            respuesta.encoding = "utf-8"
             if flujo:
                 return _leer_flujo(respuesta, al_fragmento)
             return _a_chat(respuesta.json())
