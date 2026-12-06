@@ -13,10 +13,16 @@ from app.utils.serializers import serializar_comentario
 # Anti-spam: máximo de comentarios por IP dentro de la ventana.
 LIMITE_POR_IP = 3
 VENTANA_MINUTOS = 10
-ROLES_BUZON = {"ADMIN", "TRABAJADOR"}
+ROLES_BUZON = {"ADMIN"}
+ESTADOS_BUZON = {"PENDIENTE", "EN_PROCESO", "COMPLETADO"}
+TRANSICIONES = {
+    "PENDIENTE": {"EN_PROCESO"},
+    "EN_PROCESO": {"COMPLETADO", "PENDIENTE"},
+    "COMPLETADO": {"EN_PROCESO"},
+}
 
 
-def listar_comentarios(pagina="1", por_pagina="20"):
+def listar_comentarios(pagina="1", por_pagina="10", estado=None):
     if current_user.rolGlobal not in ROLES_BUZON:
         return {
             "ok": False,
@@ -30,17 +36,21 @@ def listar_comentarios(pagina="1", por_pagina="20"):
     if error:
         return {"ok": False, "mensaje": error}, 400
 
-    # El buzón muestra los comentarios activos; los archivados solo se conservan.
-    filtro = ComentarioLanding.estado != "ARCHIVADO"
+    filtros = [ComentarioLanding.estado != "ARCHIVADO"]
+    if estado is not None:
+        estado = estado.strip().upper() if isinstance(estado, str) else ""
+        if estado not in ESTADOS_BUZON:
+            return {"ok": False, "mensaje": "El estado solicitado no es válido."}, 400
+        filtros.append(ComentarioLanding.estado == estado)
 
     try:
         total = db.session.execute(
-            db.select(func.count()).select_from(ComentarioLanding).where(filtro)
+            db.select(func.count()).select_from(ComentarioLanding).where(*filtros)
         ).scalar_one()
         comentarios = (
             db.session.execute(
                 db.select(ComentarioLanding)
-                .where(filtro)
+                .where(*filtros)
                 .order_by(
                     ComentarioLanding.fechaCreacion.desc(),
                     ComentarioLanding.idComentario.desc(),
@@ -70,6 +80,55 @@ def listar_comentarios(pagina="1", por_pagina="20"):
         "mensaje": "Comentarios obtenidos correctamente.",
     }, 200
 
+def cambiar_estado_comentario(id_comentario, nuevo_estado):
+    if current_user.rolGlobal not in ROLES_BUZON:
+        return {
+            "ok": False,
+            "mensaje": "No tienes permisos para cambiar el estado de los comentarios.",
+        }, 403
+
+    comentario = db.session.get(ComentarioLanding, id_comentario)
+    if comentario is None:
+        return {"ok": False, "mensaje": "Comentario no encontrado."}, 404
+
+    if not isinstance(nuevo_estado, str):
+        return {"ok": False, "mensaje": "El estado solicitado no es válido."}, 400
+
+    nuevo_estado = nuevo_estado.strip().upper()
+    if nuevo_estado not in ESTADOS_BUZON:
+        return {
+            "ok": False,
+            "mensaje": f"Estado inválido: {nuevo_estado}.",
+        }, 400
+
+    if comentario.estado == "ARCHIVADO":
+        return {
+            "ok": False,
+            "mensaje": "No se puede cambiar el estado de un comentario archivado.",
+        }, 409
+    
+    permitidos = TRANSICIONES.get(comentario.estado, set())
+    if nuevo_estado not in permitidos:
+        return {
+            "ok": False,
+            "mensaje": f"No se puede pasar de {comentario.estado} a {nuevo_estado}.",
+        }, 409
+
+    comentario.estado = nuevo_estado
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {
+            "ok": False,
+            "mensaje": "No se pudo cambiar el estado del comentario.",
+        }, 503
+
+    return {
+        "ok": True,
+        "data": serializar_comentario(comentario),
+        "mensaje": f"Estado del comentario cambiado a {nuevo_estado}.",
+    }, 200
 
 def archivar_comentario(id_comentario):
     if current_user.rolGlobal not in ROLES_BUZON:

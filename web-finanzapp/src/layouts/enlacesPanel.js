@@ -15,6 +15,7 @@ export const ENLACES_PANEL = {
       grupo: 'Principal',
       exacto: true,
     },
+    { ruta: '/reportes', texto: 'Reportes', grupo: 'Principal' },
     ENLACE_AJUSTES,
   ],
   [ROLES.ADMIN]: [
@@ -27,6 +28,11 @@ export const ENLACES_PANEL = {
     {
       ruta: '/admin/monitoreo',
       texto: 'Monitoreo',
+      grupo: 'Principal',
+    },
+    {
+      ruta: '/admin/comentarios',
+      texto: 'Buzón',
       grupo: 'Principal',
     },
     ENLACE_AJUSTES,

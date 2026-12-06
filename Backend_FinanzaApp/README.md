@@ -63,6 +63,22 @@ Variables de entorno en `.env` (nunca al repo): cadena de conexión de SQL Serve
   python scripts/recuperar_codigo.py correo@ejemplo.com
   ```
 
+## Migraciones de base de datos
+
+Tras cambiar un modelo:
+
+```bash
+flask --app run.py db migrate -m "<descripcion>"
+# revisar el archivo generado en migrations/versions/
+flask --app run.py db upgrade
+```
+
+- Nunca editar una migración ya aplicada.
+- Los cambios de CHECK constraints, defaults con nombre y detalles de SQL Server se crean con `flask db revision` y se escriben a mano (`op.drop_constraint` / `op.create_check_constraint`).
+- Despliegue manual: `flask --app run.py db upgrade` una sola vez antes de arrancar la app.
+- Opcional en CI: `flask --app run.py db check`.
+- La revisión inicial `e59d69261688` es el baseline del esquema existente; se marcó con `db stamp head`, no se ejecutó sobre la BD actual.
+
 ## Reglas
 
 Ver el `AGENTS.md` raíz (ramas, commits y reglas generales).

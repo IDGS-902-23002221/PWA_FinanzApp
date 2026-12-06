@@ -9,6 +9,7 @@ import RecuperarContrasenia from '../features/auth/pages/RecuperarContrasenia.js
 import ReactivarCuenta from '../features/auth/pages/ReactivarCuenta.jsx'
 import RestablecerContrasenia from '../features/auth/pages/RestablecerContrasenia.jsx'
 import CambioContrasenia from '../features/auth/pages/CambioContrasenia.jsx'
+import Reportes from '../features/reportes/pages/Reportes.jsx'
 import ListaCarteras from '../features/carteras/pages/ListaCarteras.jsx'
 import DetalleCartera from '../features/carteras/pages/DetalleCartera.jsx'
 import ResumenCartera from '../features/carteras/pages/ResumenCartera.jsx'
@@ -20,6 +21,7 @@ import CierreBalance from '../features/balance/pages/CierreBalance.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import MonitoreoAdmin from '../features/admin/pages/MonitoreoAdmin.jsx'
+import BuzonComentarios from '../features/comentarios/pages/BuzonComentarios.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
 import { ROLES } from '../utils/constants.js'
 
@@ -61,6 +63,7 @@ export const router = createBrowserRouter([
                   { path: 'cierre', element: <CierreBalance /> },
                 ],
               },
+              { path: '/reportes', element: <Reportes /> },
             ],
           },
         ],
@@ -70,7 +73,11 @@ export const router = createBrowserRouter([
         children: [
           {
             element: <PanelLayout />,
-            children: [{ path: '/admin', element: <InicioAdmin /> }, { path: '/admin/monitoreo', element: <MonitoreoAdmin /> }],
+            children: [
+              { path: '/admin', element: <InicioAdmin /> },
+              { path: '/admin/monitoreo', element: <MonitoreoAdmin /> },
+              { path: '/admin/comentarios', element: <BuzonComentarios /> },
+            ],
           },
         ],
       },

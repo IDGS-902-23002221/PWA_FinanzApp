@@ -109,4 +109,20 @@ export const clienteHttp  = {
     if (!respuesta.ok) throw crearError(respuesta, ruta)
     return respuesta.blob()
   },
+  archivo: async (ruta) => {
+    const token = localStorage.getItem('token')
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+
+    if (!respuesta.ok) throw await crearError(respuesta, ruta)
+
+    const disposicion = respuesta.headers.get('Content-Disposition') ?? ''
+    const coincidencia = disposicion.match(/filename="([^"]+)"/i)
+
+    return {
+      blob: await respuesta.blob(),
+      nombre: coincidencia?.[1] ?? 'archivo',
+    }
+  }
 }

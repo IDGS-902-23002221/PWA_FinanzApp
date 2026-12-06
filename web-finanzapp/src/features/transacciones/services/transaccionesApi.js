@@ -7,13 +7,26 @@ function prepararDatosTransaccion(transaccion) {
   const categoriaId = transaccion.categoriaId
   const metodoPago = transaccion.metodoPago
   const descripcion = transaccion.descripcion
+  let metodoPagoPreparado
+  let descripcionPreparada
+
+  if (metodoPago) {
+    metodoPagoPreparado = metodoPago
+  }
+
+  if (descripcion) {
+    const descripcionRecortada = descripcion.trim()
+    if (descripcionRecortada) {
+      descripcionPreparada = descripcionRecortada
+    }
+  }
 
   const datos = {
     tipo,
     monto: Number(monto),
     fecha,
-    metodoPago: metodoPago || undefined,
-    descripcion: descripcion?.trim() || undefined,
+    metodoPago: metodoPagoPreparado,
+    descripcion: descripcionPreparada,
   }
   if (tipo === 'GASTO') {
     datos.categoriaId = Number(categoriaId)

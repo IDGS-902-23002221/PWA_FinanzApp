@@ -1,7 +1,7 @@
-import { Box, Chip, Typography } from '@mui/material'
+import { Box, Button, Chip, Typography } from '@mui/material'
 import { aparienciaCategoria } from '../utils/aparienciaCategoria.js'
 
-export default function EncabezadoDetalleCartera({ cartera }) {
+export default function EncabezadoDetalleCartera({ cartera, onNuevaTransaccion }) {
   const apariencia = aparienciaCategoria(cartera.categoria)
   const Icono = apariencia.Icono
 
@@ -45,6 +45,18 @@ export default function EncabezadoDetalleCartera({ cartera }) {
           </Typography>
         )}
       </Box>
+
+      <Button
+        variant="contained"
+        onClick={onNuevaTransaccion}
+        disabled={cartera.estatus !== 'Activa'}
+        sx={{
+          ml: { xs: 0, sm: 'auto' },
+          width: { xs: '100%', sm: 'auto' },
+        }}
+      >
+        Registrar transacción
+      </Button>
     </Box>
   )
 }
