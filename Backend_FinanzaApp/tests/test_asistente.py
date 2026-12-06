@@ -143,3 +143,12 @@ def test_limite_por_usuario():
     assert asistente_limite.excedido(999001) is False
     assert asistente_limite.excedido(999001) is True
     assert asistente_limite.excedido(999002) is False
+
+
+def test_normalizar_filtros_tolera_variantes():
+    from app.services import asistente_datos as datos
+
+    filtros = datos._normalizar_filtros(
+        {"estado": "activas", "tipo": "gastos", "texto": "luz"}
+    )
+    assert filtros == {"estado": "ACTIVA", "tipo": "GASTO", "texto": "luz"}

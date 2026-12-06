@@ -86,6 +86,7 @@ def _consultar(args):
     filtros = args.get("filtros") or {}
     if not isinstance(filtros, dict):
         filtros = {}
+    filtros = _normalizar_filtros(filtros)
     try:
         limite = max(1, min(50, int(args.get("limite") or 20)))
     except (TypeError, ValueError):
@@ -606,6 +607,52 @@ def _resolver_categoria(cartera_id, valor):
         if categoria.get("nombre", "").strip().lower() == texto.lower():
             return categoria.get("idCategoria") or categoria.get("id"), None
     return None, f'No encontré la categoría "{texto}".'
+
+
+def _normalizar_filtros(filtros):
+    """Tolera minúsculas, plurales y sinónimos en filtros de estado y tipo."""
+    mapa = {
+        "ACTIVA": "ACTIVA",
+        "ACTIVAS": "ACTIVA",
+        "ACTIVO": "ACTIVA",
+        "ACTIVOS": "ACTIVA",
+        "ARCHIVADA": "ARCHIVADA",
+        "ARCHIVADAS": "ARCHIVADA",
+        "FINALIZADA": "FINALIZADA",
+        "FINALIZADAS": "FINALIZADA",
+        "ABIERTO": "ABIERTO",
+        "ABIERTA": "ABIERTO",
+        "EN_PROCESO": "EN_PROCESO",
+        "ESPERA": "ESPERA",
+        "RESUELTO": "RESUELTO",
+        "RESUELTA": "RESUELTO",
+        "CERRADO": "CERRADO",
+        "CERRADA": "CERRADO",
+        "ELIMINADO": "ELIMINADO",
+        "ELIMINADA": "ELIMINADO",
+        "ACTIVO": "ACTIVO",
+        "ACTIVOS": "ACTIVO",
+        "PAUSADO": "PAUSADO",
+        "PAUSADA": "PAUSADO",
+        "CANCELADO": "CANCELADO",
+        "CANCELADA": "CANCELADO",
+        "INGRESO": "INGRESO",
+        "INGRESOS": "INGRESO",
+        "GASTO": "GASTO",
+        "GASTOS": "GASTO",
+        "HOGAR": "HOGAR",
+        "VIAJE": "VIAJE",
+        "EVENTO": "EVENTO",
+        "OTRO": "OTRO",
+    }
+    salida = dict(filtros)
+    for clave in ("estado", "estatus", "estadoPago", "tipo"):
+        valor = salida.get(clave)
+        if isinstance(valor, str) and valor.strip():
+            normal = mapa.get(valor.strip().upper())
+            if normal:
+                salida[clave] = normal
+    return salida
 
 
 def _extraer(datos):

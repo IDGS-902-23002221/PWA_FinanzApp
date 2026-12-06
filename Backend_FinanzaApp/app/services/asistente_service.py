@@ -1,5 +1,6 @@
 """Orquesta al asistente: historial, propuestas con confirmación y ejecución."""
 
+import logging
 import threading
 import time
 import uuid
@@ -8,6 +9,8 @@ from app.services import asistente_cliente as cliente
 from app.services import asistente_datos as datos
 from app.services import asistente_herramientas as herramientas
 from app.services import asistente_negocio as negocio
+
+bitacora = logging.getLogger(__name__)
 
 # shortcut: hilos y propuestas viven en memoria del proceso. Migrar a tabla
 # cuando se despliegue con más de una réplica o se necesite historial permanente.
@@ -155,6 +158,12 @@ def conversar(usuario_id, nombre, texto, hilo_id=None, al_fragmento=None):
         if nombre_h in ("consultar", "reporte", "calcular"):
             usadas.append(nombre_h)
             propuesta, error = datos.validar(nombre_h, llamada.get("args") or {})
+            bitacora.info(
+                "Asistente %s %s: %s",
+                nombre_h,
+                "ok" if propuesta else "error",
+                (error or "")[:120],
+            )
             resultado = error or propuesta["detalle"]
             if texto_final:
                 mensajes.append(("assistant", texto_final))
@@ -189,6 +198,12 @@ def conversar(usuario_id, nombre, texto, hilo_id=None, al_fragmento=None):
 
         propuesta, error = datos.validar(
             nombre_h, llamada.get("args") or {}, hilo["id"]
+        )
+        bitacora.info(
+            "Asistente %s %s: %s",
+            nombre_h,
+            "ok" if propuesta else "error",
+            (error or "")[:120],
         )
         if propuesta is None:
             usadas.append(nombre_h)
@@ -455,6 +470,9 @@ REGLAS DE OPERACIÓN (obligatorias):
 - Si el usuario confirma con palabras y hay propuesta pendiente, llama confirmar_pendiente.
 - Si falta un dato, pregúntalo en lenguaje natural. Una pregunta a la vez.
 - Si una consulta no da resultados, pide otro nombre o rango.
+- Si una consulta falla por un filtro (estado, tipo), corrige el valor
+  (ACTIVA, INGRESO, ABIERTO...) y reintenta una vez antes de pedir datos.
+  Nunca digas "no me llegó la info": o reintentas o preguntas el dato exacto.
 - Respuestas cortas, tono natural, español de México. Sin listas largas.
 - Para reportes, explica los números en una o dos frases.
 
