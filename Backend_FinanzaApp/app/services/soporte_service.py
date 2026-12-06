@@ -10,13 +10,13 @@ from app.extensions import db
 from app.models import AsignacionTicket, RespuestaTicket, Ticket, Usuario
 from app.services import notificacion_service
 from app.services import email_service
-from app.services.comentario_service import ROLES_BUZON
 from app.utils import seguridad, validacion
 from app.utils.serializers import iniciales
 
 CATEGORIAS = {"GENERAL", "CUENTA", "CARTERA", "PAGOS", "ERROR", "OTRO"}
 PRIORIDADES = {"BAJA", "MEDIA", "ALTA", "URGENTE"}
 ESTADOS = {"ABIERTO", "EN_PROCESO", "ESPERA", "RESUELTO", "CERRADO"}
+ROLES_STAFF = {"ADMIN", "TRABAJADOR"}
 
 
 def _normalizar_asunto(texto):
@@ -663,7 +663,7 @@ def _validar_catalogo(datos):
 
 
 def _es_staff():
-    return current_user.rolGlobal in ROLES_BUZON
+    return current_user.rolGlobal in ROLES_STAFF
 
 
 def _filtros_visibilidad(usuario):
