@@ -6,6 +6,7 @@ import { ThemeContext } from '../context/ThemeContext.js'
 import LogoMarca from '../components/atoms/LogoMarca.jsx'
 import { IconoMenu } from '../components/atoms/IconosPanel.jsx'
 import BarraLateral from '../components/organisms/BarraLateral.jsx'
+import BurbujaAsistente from '../features/asistente/components/BurbujaAsistente.jsx'
 import { ENLACES_PANEL } from './enlacesPanel.js'
 
 export default function PanelLayout() {
@@ -88,6 +89,7 @@ export default function PanelLayout() {
           <Outlet />
         </Box>
       </Box>
+      <BurbujaAsistente />
     </Box>
   )
 }

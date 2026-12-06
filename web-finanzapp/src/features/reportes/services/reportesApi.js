@@ -16,7 +16,8 @@ function construirQuery(filtros ={}){
 
 export async function obtenerVistaPreviaReporte(filtros ={}){
     const query = construirQuery(filtros)
-    const ruta = `/reportes${query ? `?${query}` : ''}`
+    let ruta = '/reportes'
+    if (query) ruta += `?${query}`
 
     const {data} = await clienteHttp.get(ruta)
     return data
@@ -24,7 +25,8 @@ export async function obtenerVistaPreviaReporte(filtros ={}){
 
 export async function descargarReporte(filtros = {}, formato = 'CSV') {
     const query = construirQuery(filtros)
-    const parametros = `${query ? `${query}&` : ''}formato=${encodeURIComponent(formato)}`
+    let parametros = `formato=${encodeURIComponent(formato)}`
+    if (query) parametros = `${query}&${parametros}`
 
     const { blob, nombre } = await clienteHttp.archivo(
         `/reportes/exportar?${parametros}`,
