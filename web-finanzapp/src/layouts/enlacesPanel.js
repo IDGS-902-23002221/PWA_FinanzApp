@@ -26,6 +26,11 @@ export const ENLACES_PANEL = {
       grupo: 'Principal',
       exacto: true,
     },
+    {
+      ruta: '/admin/tickets',
+      texto: 'Tickets',
+      grupo: 'Principal',
+    },
     ENLACE_AJUSTES,
   ],
   [ROLES.TRABAJADOR]: [

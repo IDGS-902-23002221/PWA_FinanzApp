@@ -20,9 +20,9 @@ import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
 import CierreBalance from '../features/balance/pages/CierreBalance.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
-import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
 import { ROLES } from '../utils/constants.js'
 import MisTickets from '../features/soporte/pages/MisTickets.jsx'
+import Tickets from '../features/admin/pages/Tickets.jsx'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
@@ -78,11 +78,11 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        element: <RoleRoute roles={[ROLES.TRABAJADOR]} />,
+        element: <RoleRoute roles={[ROLES.ADMIN, ROLES.TRABAJADOR]} />,
         children: [
           {
             element: <PanelLayout />,
-            children: [{ path: '/admin/tickets', element: <InicioTrabajador /> }],
+            children: [{ path: '/admin/tickets', element: <Tickets /> }],
           },
         ],
       },
