@@ -26,6 +26,7 @@ import {
 import {
   confirmarPropuesta,
   eliminarHilo,
+  enviarFlujo,
   enviarMensaje,
   listarHilos,
   obtenerHistorial,
@@ -223,23 +224,63 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
 
     setTexto('')
     setEnviando(true)
-    setMensajes((actual) => [...actual, { id: `local-${Date.now()}`, rol: 'usuario', contenido: limpio }])
+    const provisional = `local-${Date.now()}-a`
+    setMensajes((actual) => [
+      ...actual,
+      { id: `local-${Date.now()}-u`, rol: 'usuario', contenido: limpio },
+      { id: provisional, rol: 'asistente', contenido: '' },
+    ])
 
+    let respuesta = null
+    let corte = ''
+    let acumulado = ''
     try {
-      const respuesta = await enviarMensaje(limpio, hiloId)
-      setMensajes((actual) => [...actual, respuesta])
-      const lista = await listarHilos()
-      setHilos(lista)
-      if (!hiloId && respuesta.hiloId) {
-        setHiloId(respuesta.hiloId)
-        localStorage.setItem(HILO_GUARDADO, respuesta.hiloId)
-      }
+      await enviarFlujo(limpio, hiloId, (tipo, datos) => {
+        if (tipo === 'texto') {
+          acumulado += datos.fragmento
+          setMensajes((actual) =>
+            actual.map((m) => (m.id === provisional ? { ...m, contenido: acumulado } : m)),
+          )
+        } else if (tipo === 'fin') {
+          respuesta = datos
+        } else if (tipo === 'error') {
+          corte = datos.mensaje
+        }
+      })
     } catch (fallo) {
-      setAviso(fallo.message)
+      corte = fallo.message
+    }
+
+    if (!respuesta && !acumulado) {
+      // Si el servidor o un proxy no dejan pasar el flujo, se pide la respuesta completa.
+      try {
+        respuesta = await enviarMensaje(limpio, hiloId)
+      } catch (fallo) {
+        corte = fallo.message
+      }
+    }
+
+    if (!respuesta) {
+      setAviso(corte || 'No se pudo completar la respuesta.')
       setTexto(limpio)
       setMensajes((actual) => actual.filter((m) => !String(m.id).startsWith('local-')))
-    } finally {
       setEnviando(false)
+      return
+    }
+
+    setMensajes((actual) => [
+      ...actual.filter((m) => !String(m.id).startsWith('local-')),
+      { id: `local-${Date.now()}-u`, rol: 'usuario', contenido: limpio },
+      respuesta,
+    ])
+    setEnviando(false)
+
+    const lista = await listarHilos()
+    setHilos(lista)
+    const vigente = respuesta.hiloId ?? (!hiloId ? lista[0]?.id : hiloId)
+    if (vigente && vigente !== hiloId) {
+      setHiloId(vigente)
+      localStorage.setItem(HILO_GUARDADO, vigente)
     }
   }
 

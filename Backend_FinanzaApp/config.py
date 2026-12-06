@@ -23,12 +23,21 @@ class Config:
     EMAIL_CONNECTION_STRING = os.getenv("EMAIL_CONNECTION_STRING")
     EMAIL_REMITENTE = os.getenv("EMAIL_REMITENTE")
 
+    # Asistente con IA (OpenCode Go). La llave solo vive en el servidor.
+    ASISTENTE_API_KEY = os.getenv("ASISTENTE_API_KEY")
+    ASISTENTE_BASE_URL = os.getenv(
+        "ASISTENTE_BASE_URL", "https://opencode.ai/zen/go/v1"
+    )
+    ASISTENTE_MODELO = os.getenv("ASISTENTE_MODELO", "muse-spark-1.3-contributor")
+    ASISTENTE_ESFUERZO = os.getenv("ASISTENTE_ESFUERZO", "low")
+    ASISTENTE_MAX_TOKENS = int(os.getenv("ASISTENTE_MAX_TOKENS", "8192"))
+
     # Orígenes que pueden llamar a la API desde el navegador (Vite dev/preview).
     CORS_ORIGENES = os.getenv(
         "CORS_ORIGENES",
         "http://localhost:5173,http://localhost:4173",
     )
-    
+
     DB_SERVER = os.getenv("DB_SERVER")
     DB_PORT = os.getenv("DB_PORT", "1433")
     DB_NAME = os.getenv("DB_NAME")

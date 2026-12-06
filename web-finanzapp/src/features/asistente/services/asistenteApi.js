@@ -18,6 +18,14 @@ export async function enviarMensaje(texto, hiloId) {
   return data
 }
 
+export function enviarFlujo(texto, hiloId, alEvento) {
+  return clienteHttp.flujo(
+    '/asistente/mensaje/flujo',
+    { texto, hiloId: hiloId ?? null },
+    alEvento,
+  )
+}
+
 export async function confirmarPropuesta(mensajeId, confirmar) {
   const { data } = await clienteHttp.post('/asistente/confirmar', {
     mensajeId,

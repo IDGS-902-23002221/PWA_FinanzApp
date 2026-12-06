@@ -1,11 +1,20 @@
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import create_app
-from app.services import asistente_service
+from app.services import asistente_limite, asistente_service
+
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _contexto():
+    app = create_app()
+    with app.app_context():
+        yield app
 
 
 def _cliente():
@@ -16,6 +25,7 @@ def test_rutas_registradas():
     reglas = {regla.rule for regla in create_app().url_map.iter_rules()}
     assert "/asistente/hilos" in reglas
     assert "/asistente/mensaje" in reglas
+    assert "/asistente/mensaje/flujo" in reglas
     assert "/asistente/confirmar" in reglas
 
 
@@ -30,6 +40,11 @@ def test_mensaje_sin_token():
     assert respuesta.status_code == 401
 
 
+def test_flujo_sin_token():
+    respuesta = _cliente().post("/asistente/mensaje/flujo", json={"texto": "hola"})
+    assert respuesta.status_code == 401
+
+
 def test_confirmar_sin_token():
     respuesta = _cliente().post(
         "/asistente/confirmar", json={"mensajeId": "x", "confirmar": True}
@@ -38,15 +53,46 @@ def test_confirmar_sin_token():
 
 
 def test_conversar_rechaza_texto_vacio():
-    payload, status = asistente_service.conversar(1, "   ")
+    payload, status = asistente_service.conversar(1, "Ana", "   ")
     assert status == 400
     assert payload["ok"] is False
 
 
 def test_conversar_rechaza_texto_largo():
-    payload, status = asistente_service.conversar(1, "x" * 1001)
+    payload, status = asistente_service.conversar(1, "Ana", "x" * 1001)
     assert status == 400
     assert payload["ok"] is False
+
+
+def test_conversar_respuesta_texto(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.asistente_service.cliente.completar",
+        lambda *a, **k: {"contenido": "Hola, ¿en qué te ayudo?", "llamadas": []},
+    )
+    payload, status = asistente_service.conversar(11, "Ana", "hola")
+    assert status == 200
+    assert payload["data"]["contenido"] == "Hola, ¿en qué te ayudo?"
+    assert payload["data"]["propuesta"] is None
+    assert payload["data"]["hiloId"]
+
+
+def test_conversar_propone_y_confirma(monkeypatch):
+    # calcular es lectura: se ejecuta en el mismo turno y resume al final.
+    llamadas = {"n": 0}
+
+    def _completar(*a, **k):
+        llamadas["n"] += 1
+        if llamadas["n"] == 1:
+            return {
+                "contenido": "",
+                "llamadas": [{"nombre": "calcular", "args": {"expresion": "2+2"}}],
+            }
+        return {"contenido": "Son 4.", "llamadas": []}
+
+    monkeypatch.setattr("app.services.asistente_service.cliente.completar", _completar)
+    payload, status = asistente_service.conversar(12, "Ana", "cuánto es 2+2")
+    assert status == 200
+    assert "4" in payload["data"]["contenido"]
 
 
 def test_confirmar_propuesta_inexistente():
@@ -56,49 +102,44 @@ def test_confirmar_propuesta_inexistente():
 
 
 def test_confirmar_valor_no_booleano():
-    payload, status = asistente_service.conversar(1, "necesito ayuda con un reporte")
-    assert status == 200
-    propuesta = payload["data"].get("propuesta")
-    assert propuesta is not None
-    respuesta, status = asistente_service.confirmar(1, propuesta["mensajeId"], "si")
+    payload, status = asistente_service.confirmar(1, "x", "si")
     assert status == 400
-    assert respuesta["ok"] is False
+    assert payload["ok"] is False
 
 
-def test_propuesta_expirada():
-    payload, _ = asistente_service.conversar(1, "ayuda con una falla")
+def test_propuesta_expirada(monkeypatch):
+    monkeypatch.setattr(
+        "app.services.asistente_service.cliente.completar",
+        lambda *a, **k: {
+            "contenido": "Va:",
+            "llamadas": [
+                {
+                    "nombre": "crear",
+                    "args": {
+                        "entidad": "tickets",
+                        "datos": {"asunto": "Falla", "descripcion": "Se cayó"},
+                    },
+                }
+            ],
+        },
+    )
+    payload, status = asistente_service.conversar(13, "Ana", "reporto una falla")
+    assert status == 200
     propuesta = payload["data"]["propuesta"]
-    asistente_service._PROPUESTAS[propuesta["mensajeId"]]["expiraEn"] = time.time() - 1
-    respuesta, status = asistente_service.confirmar(1, propuesta["mensajeId"], True)
-    assert status == 409
-    assert respuesta["ok"] is False
+    assert propuesta is not None
+    import time
 
-
-def test_conversar_responde_carteras_activas(monkeypatch):
-    import app.services.cartera_service as cartera_service
-
-    monkeypatch.setattr(
-        cartera_service,
-        "listar",
-        lambda estado="ACTIVA": (
-            {"ok": True, "data": [{"nombre": "Hogar", "tipo": "HOGAR"}]},
-            200,
-        ),
-    )
-    payload, status = asistente_service.conversar(9, "¿Qué carteras tengo activas?")
+    asistente_service._HILOS[13][payload["data"]["hiloId"]]["mensajes"][-1][
+        "propuesta"
+    ]["expiraEn"] = time.time() - 1
+    respuesta, status = asistente_service.confirmar(13, propuesta["mensajeId"], True)
     assert status == 200
-    assert "Hogar" in payload["data"]["contenido"]
-    assert payload["data"]["propuesta"] is None
+    assert "expiró" in respuesta["data"]["contenido"]
 
 
-def test_conversar_sin_carteras_activas(monkeypatch):
-    import app.services.cartera_service as cartera_service
-
-    monkeypatch.setattr(
-        cartera_service,
-        "listar",
-        lambda estado="ACTIVA": ({"ok": True, "data": []}, 200),
-    )
-    payload, status = asistente_service.conversar(9, "qué carteras tengo")
-    assert status == 200
-    assert "No tienes carteras activas" in payload["data"]["contenido"]
+def test_limite_por_usuario():
+    assert asistente_limite.excedido(999001) is False
+    assert asistente_limite.excedido(999001) is False
+    assert asistente_limite.excedido(999001) is False
+    assert asistente_limite.excedido(999001) is True
+    assert asistente_limite.excedido(999002) is False

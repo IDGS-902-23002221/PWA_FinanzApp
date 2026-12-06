@@ -109,4 +109,42 @@ export const clienteHttp  = {
     if (!respuesta.ok) throw crearError(respuesta, ruta)
     return respuesta.blob()
   },
+  // Flujo SSE: entrega cada evento al llamador mientras llega.
+  flujo: async (ruta, cuerpo, alEvento) => {
+    async function conectar(reintentar) {
+      const token = localStorage.getItem('token')
+      const respuesta = await fetch(`${API_URL}${ruta}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(cuerpo),
+      })
+      if (respuesta.status === 401 && reintentar) {
+        if (await renovarSesion()) return conectar(false)
+        expirarSesion()
+      }
+      if (!respuesta.ok) throw await crearError(respuesta, ruta)
+      return respuesta
+    }
+
+    const respuesta = await conectar(true)
+    const lector = respuesta.body.getReader()
+    const decodificador = new TextDecoder()
+    let pendiente = ''
+    for (;;) {
+      const { value, done } = await lector.read()
+      if (done) break
+      pendiente += decodificador.decode(value, { stream: true })
+      const bloques = pendiente.split('\n\n')
+      pendiente = bloques.pop()
+      for (const bloque of bloques) {
+        const evento = bloque.match(/^event: (.+)$/m)?.[1]
+        const datos = bloque.match(/^data: (.+)$/m)?.[1]
+        if (!evento || !datos) continue
+        alEvento(evento, JSON.parse(datos))
+      }
+    }
+  },
 }
