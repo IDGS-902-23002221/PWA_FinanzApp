@@ -31,7 +31,8 @@ export default function useAsistente({ onNuevoChat } = {}) {
       const lista = await listarHilos()
       setHilos(lista)
       return lista
-    } catch {
+    } catch (fallo) {
+      setAviso(fallo.message || 'No pude cargar tus chats.')
       return []
     }
   }

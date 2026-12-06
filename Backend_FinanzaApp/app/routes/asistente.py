@@ -1,6 +1,8 @@
 import json
+import logging
 import queue
 import threading
+import sys
 
 from flask import (
     Blueprint,
@@ -14,6 +16,13 @@ from flask_jwt_extended import current_user, jwt_required
 
 from app.services import asistente_limite, asistente_service
 from app.utils.respuestas import error
+
+bitacora = logging.getLogger("finanzapp.asistente")
+if not bitacora.handlers:
+    _manejador = logging.StreamHandler(sys.stdout)
+    _manejador.setFormatter(logging.Formatter("asistente: %(message)s"))
+    bitacora.addHandler(_manejador)
+bitacora.setLevel(logging.INFO)
 
 asistente_bp = Blueprint("asistente", __name__, url_prefix="/asistente")
 
@@ -102,6 +111,9 @@ def enviar_mensaje_flujo():
                 )
                 cola.put(("fin", (payload, status)))
             except Exception:
+                bitacora.exception(
+                    "Falló el flujo del asistente en el hilo %s", hilo_id
+                )
                 cola.put(("error", None))
             finally:
                 cola.put((None, None))
@@ -141,7 +153,6 @@ def analizar_ticket():
         return error("El cuerpo debe ser un objeto JSON.")
     payload, status = asistente_service.analizar_ticket(
         current_user.idUsuario,
-        _nombre(current_user),
         datos.get("imagen"),
         datos.get("hiloId"),
         datos.get("cartera"),
