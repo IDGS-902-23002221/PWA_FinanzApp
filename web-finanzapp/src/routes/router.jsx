@@ -22,6 +22,7 @@ import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import InicioTrabajador from '../features/trabajadores/pages/InicioTrabajador.jsx'
 import { ROLES } from '../utils/constants.js'
+import MisTickets from '../features/soporte/pages/MisTickets.jsx'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
@@ -62,6 +63,7 @@ export const router = createBrowserRouter([
                 ],
               },
               { path: '/reportes', element: <Reportes /> },
+              { path: '/soporte', element: <MisTickets /> },
             ],
           },
         ],
