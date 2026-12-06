@@ -1,6 +1,5 @@
 import { Button, Chip, Stack, Table,TableBody,TableCell, TableContainer, TableHead, TableRow,} from '@mui/material'
 import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
-import { verComprobante } from '../services/comprobanteApi.js'
 
 export default function TablaTransacciones({ items, categoriaCartera, puedeEditar, onEditar, onEliminar }) {
   return (
@@ -15,7 +14,6 @@ export default function TablaTransacciones({ items, categoriaCartera, puedeEdita
               <TableCell>Tipo</TableCell>
               <TableCell align="right">Monto</TableCell>
               <TableCell>Autor</TableCell>
-              <TableCell>Comprobante</TableCell>
               {puedeEditar && <TableCell align="right">Acciones</TableCell>}
             </TableRow>
           </TableHead>
@@ -23,7 +21,7 @@ export default function TablaTransacciones({ items, categoriaCartera, puedeEdita
             {items.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={puedeEditar ? 8 : 7}
+                  colSpan={puedeEditar ? 7 : 6}
                   align="center"
                   sx={{ py: 4, color: 'var(--color-texto-secundario)' }}
                 >
@@ -63,15 +61,6 @@ export default function TablaTransacciones({ items, categoriaCartera, puedeEdita
                     {formatearMonto(item.monto)}
                   </TableCell>
                   <TableCell>{item.autor?.nombre ?? '—'}</TableCell>
-                  <TableCell>
-                    {item.comprobanteUrl ? (
-                      <Button size="small" onClick={() => verComprobante(item.comprobanteUrl)}>
-                        Ver foto
-                      </Button>
-                    ) : (
-                      '—'
-                    )}
-                  </TableCell>
                   {puedeEditar && (
                     <TableCell align="right">
                       <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>

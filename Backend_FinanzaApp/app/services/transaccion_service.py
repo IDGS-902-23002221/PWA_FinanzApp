@@ -1,5 +1,3 @@
-import base64
-import binascii
 import math
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal, InvalidOperation
@@ -65,10 +63,6 @@ def crear(id_cartera, datos):
 
     try:
         db.session.flush()
-        if transaccion.comprobanteImagen:
-            transaccion.comprobanteUrl = (
-                f"/transacciones/{transaccion.idTransaccion}/comprobante"
-            )
         _notificar_movimiento(cartera, transaccion)
         resumen = _recalcular_saldo(cartera)
         db.session.commit()
@@ -276,14 +270,6 @@ def actualizar(id_transaccion, datos):
         return {"ok": False, "mensaje": error[0]}, error[1]
 
     for campo, valor in campos.items():
-        if campo in ("comprobanteImagen", "comprobanteMime") and valor is None:
-            continue
-        if (
-            campo == "comprobanteUrl"
-            and valor is None
-            and transaccion.comprobanteImagen
-        ):
-            continue
         setattr(transaccion, campo, valor)
     transaccion.fechaActualizacion = datetime.now()
 
@@ -335,22 +321,6 @@ def eliminar(id_transaccion):
             "resumen": resumen,
         },
         "mensaje": "Transacción eliminada correctamente.",
-    }, 200
-
-
-def comprobante(id_transaccion):
-    """Devuelve (mime, bytes) de la foto del ticket, validando membresía."""
-    transaccion, _, error = _buscar_editable(id_transaccion)
-    if error:
-        return error
-    if not transaccion.comprobanteImagen:
-        return {"ok": False, "mensaje": "La transacción no tiene comprobante."}, 404
-    return {
-        "ok": True,
-        "data": {
-            "mime": transaccion.comprobanteMime or "image/jpeg",
-            "contenido": bytes(transaccion.comprobanteImagen),
-        },
     }, 200
 
 
@@ -473,10 +443,6 @@ def _validar_datos(datos, id_cartera, tipo_cartera):
     if comprobante and len(comprobante) > 500:
         return None, ("El comprobante admite hasta 500 caracteres.", 400)
 
-    imagen, mime, error = _decodificar_comprobante(datos.get("comprobanteBase64"))
-    if error:
-        return None, (error, 400)
-
     try:
         categoria, error = _buscar_categoria(
             id_cartera,
@@ -496,35 +462,9 @@ def _validar_datos(datos, id_cartera, tipo_cartera):
         "descripcion": descripcion,
         "metodoPago": metodo_pago,
         "comprobanteUrl": comprobante,
-        "comprobanteImagen": imagen,
-        "comprobanteMime": mime,
         "estado": "ACTIVO",
         "fechaTransaccion": datetime.combine(fecha, time.min),
     }, None
-
-
-def _decodificar_comprobante(valor):
-    """Acepta data URL o base64 crudo. Devuelve (bytes, mime, error)."""
-    if not valor:
-        return None, None, None
-    if not isinstance(valor, str):
-        return None, None, "La foto del comprobante no es válida."
-    texto = valor.strip()
-    mime = None
-    if texto.startswith("data:"):
-        cabecera, _, texto = texto.partition(",")
-        mime = cabecera[5:].split(";")[0].lower()
-        if mime not in ("image/jpeg", "image/jpg", "image/png", "image/webp"):
-            return None, None, "La foto debe ser JPG, PNG o WEBP."
-    try:
-        contenido = base64.b64decode(texto, validate=True)
-    except (ValueError, binascii.Error):
-        return None, None, "La foto del comprobante está dañada."
-    if not contenido:
-        return None, None, "La foto del comprobante está vacía."
-    if len(contenido) > 5 * 1024 * 1024:
-        return None, None, "La foto supera los 5 MB."
-    return contenido, mime or "image/jpeg", None
 
 
 def validar_monto(valor):
@@ -630,9 +570,6 @@ def _recalcular_saldo(cartera):
 
 
 def serializar_transaccion(transaccion):
-    comprobante = transaccion.comprobanteUrl
-    if not comprobante and transaccion.comprobanteImagen:
-        comprobante = f"/transacciones/{transaccion.idTransaccion}/comprobante"
     return {
         "idTransaccion": transaccion.idTransaccion,
         "carteraId": transaccion.carteraId,
@@ -642,7 +579,7 @@ def serializar_transaccion(transaccion):
         "monto": float(transaccion.monto),
         "descripcion": transaccion.descripcion,
         "metodoPago": transaccion.metodoPago,
-        "comprobanteUrl": comprobante,
+        "comprobanteUrl": transaccion.comprobanteUrl,
         "estado": transaccion.estado,
         "fecha": transaccion.fechaTransaccion.date().isoformat(),
     }
