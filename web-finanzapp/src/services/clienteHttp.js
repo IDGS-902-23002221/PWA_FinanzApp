@@ -2,6 +2,9 @@
 
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
+// Promesa compartida para renovar una sola vez ante 401 concurrentes.
+let renovacionEnCurso
+
 export function limpiarSesion() {
   localStorage.removeItem('token')
   localStorage.removeItem('refreshToken')
