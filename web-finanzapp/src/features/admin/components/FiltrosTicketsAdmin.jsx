@@ -45,6 +45,7 @@ export default function FiltrosTicketsAdmin({ filtros,trabajadores, cargandoTrab
                     label="Estado"
                     value={filtros.estado}
                     onChange={(evento) => onChange('estado', evento.target.value)}
+                    SelectProps={{ displayEmpty: true }}
                 >
                     <MenuItem value="">Todos</MenuItem>
                     {Object.entries(ESTADOS).map(([valor, texto]) => (
@@ -60,6 +61,7 @@ export default function FiltrosTicketsAdmin({ filtros,trabajadores, cargandoTrab
                     label="Prioridad"
                     value={filtros.prioridad}
                     onChange={(evento) => onChange('prioridad', evento.target.value)}
+                    SelectProps={{ displayEmpty: true }}
                 >
                     <MenuItem value="">Todas</MenuItem>
                     {Object.entries(PRIORIDADES).map(([valor, texto]) => (
@@ -75,6 +77,7 @@ export default function FiltrosTicketsAdmin({ filtros,trabajadores, cargandoTrab
                     label="Categoría"
                     value={filtros.categoria}
                     onChange={(evento) => onChange('categoria', evento.target.value)}
+                    SelectProps={{ displayEmpty: true }}
                 >
                     <MenuItem value="">Todas</MenuItem>
                     {Object.entries(CATEGORIAS).map(([valor, texto]) => (
@@ -90,6 +93,7 @@ export default function FiltrosTicketsAdmin({ filtros,trabajadores, cargandoTrab
                     label="Responsable"
                     value={filtros.responsable}
                     onChange={(evento) => onChange('responsable', evento.target.value)}
+                    SelectProps={{ displayEmpty: true }}
                     disabled={cargandoTrabajadores}
                 >
                     <MenuItem value="">Todos</MenuItem>
