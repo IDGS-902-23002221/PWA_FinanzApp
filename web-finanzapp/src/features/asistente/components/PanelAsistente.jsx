@@ -1,0 +1,380 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Drawer,
+  IconButton,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Paper,
+  Stack,
+  TextField,
+  Typography,
+  useMediaQuery,
+} from '@mui/material'
+import { useTheme } from '@mui/material/styles'
+import {
+  IconoEliminar,
+  IconoEnviar,
+  IconoHistorial,
+  IconoNuevo,
+} from './IconosAsistente.jsx'
+import {
+  confirmarPropuesta,
+  eliminarHilo,
+  enviarMensaje,
+  listarHilos,
+  obtenerHistorial,
+} from '../services/asistenteApi.js'
+
+const MENSAJES_PARA_SUGERIR_CHAT_NUEVO = 30
+const HILO_GUARDADO = 'finanzapp_asistente_hilo'
+
+function Burbuja({ mensaje, onConfirmar, confirmando }) {
+  const esUsuario = mensaje.rol === 'usuario'
+  const propuesta = mensaje.propuesta
+  if (!mensaje.contenido && !propuesta) {
+    return null
+  }
+
+  return (
+    <Box sx={{ display: 'flex', justifyContent: esUsuario ? 'flex-end' : 'flex-start' }}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: 1.5,
+          maxWidth: '85%',
+          bgcolor: esUsuario ? 'primary.main' : 'grey.100',
+          color: esUsuario ? 'primary.contrastText' : 'text.primary',
+          whiteSpace: 'pre-wrap',
+        }}
+      >
+        <Typography variant="body2">{mensaje.contenido}</Typography>
+        {propuesta && (
+          <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
+            <Button
+              size="small"
+              variant="contained"
+              disabled={confirmando}
+              onClick={() => onConfirmar(propuesta.mensajeId, true)}
+            >
+              Confirmar
+            </Button>
+            <Button
+              size="small"
+              variant="outlined"
+              disabled={confirmando}
+              onClick={() => onConfirmar(propuesta.mensajeId, false)}
+              sx={esUsuario ? { color: 'inherit', borderColor: 'currentColor' } : undefined}
+            >
+              No
+            </Button>
+          </Stack>
+        )}
+      </Paper>
+    </Box>
+  )
+}
+
+function ListaHilos({ hilos, hiloId, onAbrir, onEliminar, onNuevo }) {
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <Button startIcon={<IconoNuevo />} onClick={onNuevo} sx={{ m: 1.5 }}>
+        Nuevo chat
+      </Button>
+      <List dense sx={{ overflowY: 'auto', flexGrow: 1 }}>
+        {hilos.length === 0 && (
+          <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 1 }}>
+            Todavía no hay chats.
+          </Typography>
+        )}
+        {hilos.map((hilo) => (
+          <ListItem
+            key={hilo.id}
+            disablePadding
+            secondaryAction={
+              <IconButton
+                edge="end"
+                size="small"
+                aria-label={`Eliminar chat ${hilo.titulo}`}
+                onClick={(evento) => {
+                  evento.stopPropagation()
+                  onEliminar(hilo)
+                }}
+              >
+                <IconoEliminar fontSize="small" />
+              </IconButton>
+            }
+          >
+            <ListItemButton selected={hilo.id === hiloId} onClick={() => onAbrir(hilo.id)}>
+              <ListItemText
+                primary={hilo.titulo}
+                primaryTypographyProps={{ variant: 'body2', noWrap: true }}
+              />
+            </ListItemButton>
+          </ListItem>
+        ))}
+      </List>
+    </Box>
+  )
+}
+
+export default function PanelAsistente({ sx, onNuevoChat }) {
+  const tema = useTheme()
+  const esMovil = useMediaQuery(tema.breakpoints.down('sm'))
+  const [historialAbierto, setHistorialAbierto] = useState(false)
+  const [hilos, setHilos] = useState([])
+  const [hiloId, setHiloId] = useState(null)
+  const [mensajes, setMensajes] = useState([])
+  const [texto, setTexto] = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
+  const [aviso, setAviso] = useState('')
+  const confirmandoRef = useRef(false)
+  const fin = useRef(null)
+  const sugerirNuevoChat = mensajes.length >= MENSAJES_PARA_SUGERIR_CHAT_NUEVO
+
+  async function cargarHilos() {
+    try {
+      const lista = await listarHilos()
+      setHilos(lista)
+      return lista
+    } catch {
+      return []
+    }
+  }
+
+  useEffect(() => {
+    let vigente = true
+
+    const iniciar = async () => {
+      const lista = await cargarHilos()
+      if (!vigente) return
+      const guardado = localStorage.getItem(HILO_GUARDADO)
+      const id = lista.some((hilo) => hilo.id === guardado) ? guardado : lista[0]?.id
+      if (id) {
+        await abrirHilo(id)
+      }
+    }
+
+    iniciar()
+
+    return () => {
+      vigente = false
+    }
+  }, [])
+
+  useEffect(() => {
+    fin.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [mensajes])
+
+  async function abrirHilo(id) {
+    setHiloId(id)
+    localStorage.setItem(HILO_GUARDADO, id)
+    setHistorialAbierto(false)
+    try {
+      setMensajes(await obtenerHistorial(id))
+    } catch (fallo) {
+      setAviso(fallo.message)
+    }
+  }
+
+  function nuevoChat() {
+    setHiloId(null)
+    localStorage.removeItem(HILO_GUARDADO)
+    setMensajes([])
+    setHistorialAbierto(false)
+    onNuevoChat?.()
+  }
+
+  async function quitarHilo(hilo) {
+    if (!window.confirm(`¿Eliminar "${hilo.titulo}"? Esta acción no se puede deshacer.`)) {
+      return
+    }
+
+    try {
+      await eliminarHilo(hilo.id)
+      setHilos(await listarHilos())
+      if (hiloId === hilo.id) {
+        setHiloId(null)
+        localStorage.removeItem(HILO_GUARDADO)
+        setMensajes([])
+      }
+      setAviso('Chat eliminado')
+    } catch (fallo) {
+      setAviso(fallo.message)
+    }
+  }
+
+  async function enviar(evento) {
+    evento?.preventDefault()
+    const limpio = texto.trim()
+    if (!limpio || enviando) {
+      return
+    }
+    if (!navigator.onLine) {
+      setAviso('Sin conexión: el asistente necesita internet.')
+      return
+    }
+
+    setTexto('')
+    setEnviando(true)
+    setMensajes((actual) => [...actual, { id: `local-${Date.now()}`, rol: 'usuario', contenido: limpio }])
+
+    try {
+      const respuesta = await enviarMensaje(limpio, hiloId)
+      setMensajes((actual) => [...actual, respuesta])
+      const lista = await listarHilos()
+      setHilos(lista)
+      if (!hiloId && respuesta.hiloId) {
+        setHiloId(respuesta.hiloId)
+        localStorage.setItem(HILO_GUARDADO, respuesta.hiloId)
+      }
+    } catch (fallo) {
+      setAviso(fallo.message)
+      setTexto(limpio)
+      setMensajes((actual) => actual.filter((m) => !String(m.id).startsWith('local-')))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function confirmar(mensajeId, valor) {
+    if (confirmandoRef.current) {
+      return
+    }
+    confirmandoRef.current = true
+    setConfirmando(true)
+    try {
+      const respuesta = await confirmarPropuesta(mensajeId, valor)
+      setMensajes((actual) => [
+        ...actual.map((m) =>
+          m.propuesta?.mensajeId === mensajeId ? { ...m, propuesta: null } : m,
+        ),
+        {
+          id: `local-${Date.now()}-confirmacion`,
+          rol: 'usuario',
+          contenido: valor ? 'Sí, confirma la propuesta.' : 'No, cancela la propuesta.',
+        },
+        respuesta,
+      ])
+    } catch (fallo) {
+      setAviso(fallo.message)
+    } finally {
+      confirmandoRef.current = false
+      setConfirmando(false)
+    }
+  }
+
+  const lista = (
+    <ListaHilos
+      hilos={hilos}
+      hiloId={hiloId}
+      onAbrir={abrirHilo}
+      onEliminar={quitarHilo}
+      onNuevo={nuevoChat}
+    />
+  )
+
+  return (
+    <>
+      <Box sx={{ display: 'flex', minHeight: 0, flexGrow: 1, ...sx }}>
+        {!esMovil && (
+          <Box
+            sx={{
+              width: 250,
+              flexShrink: 0,
+              borderRight: 1,
+              borderColor: 'divider',
+              minHeight: 0,
+            }}
+          >
+            {lista}
+          </Box>
+        )}
+
+        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+          {esMovil && (
+            <Box sx={{ display: 'flex', gap: 1, px: 2, pt: 1 }}>
+              <Button size="small" startIcon={<IconoHistorial />} onClick={() => setHistorialAbierto(true)}>
+                Historial
+              </Button>
+              <Button size="small" startIcon={<IconoNuevo />} onClick={nuevoChat}>
+                Nuevo chat
+              </Button>
+            </Box>
+          )}
+          <Stack spacing={1} sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
+            {mensajes.length === 0 && (
+              <Typography variant="body2" color="text.secondary">
+                Hola, soy el asistente. Dime qué registrar o en qué te ayudo:
+                un gasto, un ingreso, un ticket de soporte o tu resumen.
+                Nada se guarda sin tu confirmación.
+              </Typography>
+            )}
+            {mensajes.map((mensaje) => (
+              <Burbuja
+                key={mensaje.id}
+                mensaje={mensaje}
+                onConfirmar={confirmar}
+                confirmando={confirmando}
+              />
+            ))}
+            {enviando && <CircularProgress size={24} />}
+            <div ref={fin} />
+          </Stack>
+
+          {sugerirNuevoChat && (
+            <Alert
+              severity="info"
+              sx={{ mx: 2, mb: 1 }}
+              action={
+                <Button color="inherit" size="small" onClick={nuevoChat}>
+                  Nuevo chat
+                </Button>
+              }
+            >
+              Este chat ya es largo. Abre uno nuevo para no perder el contexto.
+            </Alert>
+          )}
+
+          {aviso && (
+            <Alert severity="warning" onClose={() => setAviso('')} sx={{ mx: 2, mb: 1 }}>
+              {aviso}
+            </Alert>
+          )}
+
+          <Box
+            component="form"
+            onSubmit={enviar}
+            sx={{ display: 'flex', gap: 1, p: 2, borderTop: 1, borderColor: 'divider' }}
+          >
+            <TextField
+              fullWidth
+              size="small"
+              placeholder="Ej. registra un gasto de 250 en transporte…"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+            />
+            <IconButton type="submit" color="primary" disabled={enviando || !texto.trim()} aria-label="Enviar">
+              <IconoEnviar />
+            </IconButton>
+          </Box>
+          <Typography variant="caption" color="text.secondary" sx={{ px: 2, pb: 1.5 }}>
+            El asistente necesita internet. Nada se guarda sin tu confirmación.
+          </Typography>
+        </Box>
+      </Box>
+
+      <Drawer anchor="left" open={historialAbierto} onClose={() => setHistorialAbierto(false)}>
+        <Box sx={{ width: 280, height: '100%' }} role="presentation">
+          {lista}
+        </Box>
+      </Drawer>
+    </>
+  )
+}

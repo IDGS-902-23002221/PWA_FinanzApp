@@ -17,6 +17,7 @@ import ColaboradoresCartera from '../features/colaboradores/pages/ColaboradoresC
 import InvitacionCartera from '../features/invitaciones/pages/InvitacionCartera.jsx'
 import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
 import CierreBalance from '../features/balance/pages/CierreBalance.jsx'
+import Asistente from '../features/asistente/pages/Asistente.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
 import MonitoreoAdmin from '../features/admin/pages/MonitoreoAdmin.jsx'
@@ -39,7 +40,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <PanelLayout />,
-        children: [{ path: '/ajustes', element: <Ajustes /> }],
+        children: [{ path: '/ajustes', element: <Ajustes /> }, { path: '/asistente', element: <Asistente /> }],
       },
       {
         element: <RoleRoute roles={[ROLES.CLIENTE]} />,
