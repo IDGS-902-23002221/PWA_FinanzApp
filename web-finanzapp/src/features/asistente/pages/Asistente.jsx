@@ -1,18 +1,18 @@
-import { Paper } from '@mui/material'
+import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import PanelAsistente from '../components/PanelAsistente.jsx'
 
 export default function Asistente() {
   return (
-    <Paper
-      elevation={0}
+    <Tarjeta
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        height: 'calc(100dvh - 180px)',
+        height: 'calc(100dvh - 96px)',
+        minHeight: 480,
         overflow: 'hidden',
       }}
     >
       <PanelAsistente sx={{ height: '100%' }} />
-    </Paper>
+    </Tarjeta>
   )
 }
