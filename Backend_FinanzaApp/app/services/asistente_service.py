@@ -3,9 +3,10 @@
 import logging
 import sys
 import time
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from app.extensions import db
+from app.utils import seguridad
 from app.models import HiloAsistente, MensajeAsistente
 from app.services import asistente_cliente as cliente
 from app.services import asistente_datos as datos
@@ -106,7 +107,7 @@ def conversar(usuario_id, nombre, texto, hilo_id=None, al_fragmento=None):
     db.session.add(
         MensajeAsistente(hiloId=hilo.idHilo, rol="usuario", contenido=limpio)
     )
-    hilo.fechaActualizacion = datetime.utcnow()
+    hilo.fechaActualizacion = seguridad.ahora_utc()
     db.session.commit()
 
     historial = _historial(hilo)
@@ -294,7 +295,7 @@ def _resolver(hilo, id_mensaje, confirmar):
             else "Esa propuesta ya no está pendiente."
         )
         return _guardar(hilo, "asistente", texto)
-    if mensaje.propuestaExpira is None or mensaje.propuestaExpira <= datetime.utcnow():
+    if mensaje.propuestaExpira is None or mensaje.propuestaExpira <= seguridad.ahora_utc():
         mensaje.propuestaEstado = "expirada"
         db.session.commit()
         return _guardar(hilo, "asistente", "La propuesta expiró. Pedila de nuevo.")
@@ -341,10 +342,10 @@ def _guardar_propuesta(hilo, nombre_h, propuesta, intro):
         propuestaResumen=f"{propuesta['titulo']}: {propuesta['detalle']}",
         propuestaArgs=propuesta["args_json"],
         propuestaEstado="pendiente",
-        propuestaExpira=datetime.utcnow() + timedelta(minutes=EXPIRACION_PROPUESTA_MIN),
+        propuestaExpira=seguridad.ahora_utc() + timedelta(minutes=EXPIRACION_PROPUESTA_MIN),
     )
     db.session.add(mensaje)
-    hilo.fechaActualizacion = datetime.utcnow()
+    hilo.fechaActualizacion = seguridad.ahora_utc()
     db.session.commit()
     return _a_dto(mensaje)
 
@@ -352,7 +353,7 @@ def _guardar_propuesta(hilo, nombre_h, propuesta, intro):
 def _guardar(hilo, rol, contenido):
     mensaje = MensajeAsistente(hiloId=hilo.idHilo, rol=rol, contenido=contenido)
     db.session.add(mensaje)
-    hilo.fechaActualizacion = datetime.utcnow()
+    hilo.fechaActualizacion = seguridad.ahora_utc()
     db.session.commit()
     return _a_dto(mensaje)
 
@@ -421,7 +422,7 @@ def _pendiente(hilo):
     ).scalar_one_or_none()
     if mensaje is None:
         return None
-    if mensaje.propuestaExpira is None or mensaje.propuestaExpira <= datetime.utcnow():
+    if mensaje.propuestaExpira is None or mensaje.propuestaExpira <= seguridad.ahora_utc():
         mensaje.propuestaEstado = "expirada"
         db.session.commit()
         return None
@@ -466,19 +467,24 @@ def _instrucciones(nombre, usuario_id):
 
 REGLAS DE OPERACIÓN (obligatorias):
 - Tenés herramientas genéricas: consultar, reporte, calcular, crear, actualizar,
-  eliminar, lote y confirmar_pendiente. No hay una herramienta por caso: componé con esas.
+  cambiar_estado, eliminar, lote y confirmar_pendiente. No hay una herramienta por caso:
+  componé con esas.
 - Hoy es {date.today():%d/%m/%Y}. El usuario es {nombre}.
 - consultar acepta filtros, rangos, orden y límite. Usala para detalles, encontrar
   ids y revisar antes de editar o borrar. Para transacciones y categorías decime la
-  cartera primero (nombre o id); para pagos es opcional.
+  cartera primero (nombre o id); para pagos es opcional. Con estado TODAS ves también
+  archivadas y finalizadas.
 - reporte necesita la cartera; si falta, preguntala.
 - calcular es calculadora exacta. Mandá toda la operación en una sola expresión.
-- crear, actualizar y eliminar solo proponen: el usuario confirma en pantalla. Antes
-  de escribir, mostrá el cálculo y lo que vas a cambiar.
+- crear, actualizar, cambiar_estado y eliminar solo proponen: el usuario confirma en
+  pantalla. Antes de escribir, mostrá el cálculo y lo que vas a cambiar.
+- cambiar_estado sirve para carteras (inactivar, reactivar, finalizar) y pagos
+  (pausar, reactivar, marcar_hecho). Para borrar un pago, usá eliminar.
 - Si el usuario pide dos o más cosas, usá lote una sola vez: se confirman juntas.
-- Para actualizar o eliminar, consultá el registro y usá su id. Nunca inventes ids.
-- actualizar y eliminar solo aplican a transacciones, tickets y pagos. Para carteras
-  y categorías solo consultar y crear.
+- Para actualizar, cambiar_estado o eliminar, consultá el registro y usá su id.
+  Nunca inventes ids: cada fila de consultar empieza con #id.
+- actualizar y eliminar aplican a transacciones, tickets, pagos y carteras. Las
+  categorías solo se consultan y crean.
 - Nunca pidas confirmación solo con texto. Si querés que confirme, llamá crear,
   actualizar, eliminar o lote; la app muestra el botón. Si no llamaste la herramienta,
   no escribas "¿Confirmas?".
@@ -534,7 +540,7 @@ def _catalogos():
 
 
 def _memoria(usuario_id):
-    desde = datetime.utcnow() - timedelta(days=7)
+    desde = seguridad.ahora_utc() - timedelta(days=7)
     acciones = (
         db.session.execute(
             db.select(MensajeAsistente.contenido)

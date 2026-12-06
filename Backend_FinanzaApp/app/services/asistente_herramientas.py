@@ -41,7 +41,9 @@ def definiciones():
                 "entidad": dict(entidad),
                 "filtros": _objeto(
                     "Filtros. Claves: texto, id, nombre, cartera, tipo, categoria, descripcion, "
-                    "estado, estatus, estadoPago, fecha, monto. Un texto filtra por coincidencia. "
+                    "estado (ACTIVA/ARCHIVADA/FINALIZADA/TODAS, ABIERTO/EN_PROCESO/RESUELTO/CERRADO "
+                    "o ACTIVO/PAUSADO/CANCELADO), estatus, prioridad, fecha, monto. "
+                    "Un texto filtra por coincidencia. "
                     'Un rango se manda como {desde, hasta} o {min, max}. Ejemplo: {"tipo":"GASTO",'
                     '"fecha":{"desde":"2026-11-01","hasta":"2026-11-30"}}.'
                 ),
@@ -106,9 +108,34 @@ def definiciones():
             {
                 "entidad": dict(entidad),
                 "id": _texto("Id del registro."),
-                "datos": _objeto("Campos a cambiar. Mismas claves que crear."),
+                "datos": _objeto(
+                    "Campos a cambiar. transacciones: tipo, monto, fecha, categoria (nombre o id), "
+                    "metodoPago, descripcion. carteras: nombre, tipo, descripcion, presupuestoInicial, "
+                    "fechaInicio, fechaFin. pagos: nombre, monto, frecuencia, fechaInicio, estado "
+                    "(ACTIVO/PAUSADO), descripcion. tickets: asunto, descripcion, categoria, prioridad."
+                ),
             },
             ["entidad", "id", "datos"],
+        ),
+        _herramienta(
+            "cambiar_estado",
+            "Propone cambiar el estado de una cartera o un pago. carteras: inactivar, reactivar, finalizar. "
+            "pagos: pausar, reactivar, marcar_hecho (registra la ejecución del pago). Necesita el id; búscalo con consultar.",
+            {
+                "entidad": {"type": "string", "enum": ["carteras", "pagos"]},
+                "id": _texto("Id del registro."),
+                "accion": {
+                    "type": "string",
+                    "enum": [
+                        "inactivar",
+                        "reactivar",
+                        "finalizar",
+                        "pausar",
+                        "marcar_hecho",
+                    ],
+                },
+            },
+            ["entidad", "id", "accion"],
         ),
         _herramienta(
             "eliminar",
@@ -125,8 +152,8 @@ def definiciones():
         _herramienta(
             "lote",
             "Varias escrituras en una sola confirmación (ej. dos gastos). Cada operación es "
-            "{herramienta: crear|actualizar|eliminar, entidad, datos, id?} con las mismas claves que "
-            "esas herramientas. Úsala cuando el usuario pida dos o más cosas.",
+            "{herramienta: crear|actualizar|eliminar|cambiar_estado, entidad, datos, id?, accion?} "
+            "con las mismas claves que esas herramientas. Úsala cuando el usuario pida dos o más cosas.",
             {
                 "operaciones": {
                     "type": "array",
@@ -136,11 +163,19 @@ def definiciones():
                         "properties": {
                             "herramienta": {
                                 "type": "string",
-                                "enum": ["crear", "actualizar", "eliminar"],
+                                "enum": [
+                                    "crear",
+                                    "actualizar",
+                                    "eliminar",
+                                    "cambiar_estado",
+                                ],
                             },
                             "entidad": dict(entidad),
                             "datos": _objeto("Mismas claves que crear/actualizar."),
                             "id": _texto("Id del registro (actualizar y eliminar)."),
+                            "accion": _texto(
+                                "Solo cambiar_estado: inactivar, finalizar, pausar, marcar_hecho…"
+                            ),
                         },
                         "required": ["herramienta", "entidad"],
                     },

@@ -21,7 +21,10 @@ import {
   IconoEliminar,
   IconoEnviar,
   IconoHistorial,
+  IconoMicrofono,
   IconoNuevo,
+  IconoSinVoz,
+  IconoVoz,
 } from './IconosAsistente.jsx'
 import {
   confirmarPropuesta,
@@ -34,6 +37,12 @@ import {
 
 const MENSAJES_PARA_SUGERIR_CHAT_NUEVO = 30
 const HILO_GUARDADO = 'finanzapp_asistente_hilo'
+
+const SUGERENCIAS = [
+  '¿Qué carteras tengo activas?',
+  'Resumen de mi cartera de este mes',
+  'Registra un gasto de 250 en transporte',
+]
 
 function Burbuja({ mensaje, onConfirmar, confirmando }) {
   const esUsuario = mensaje.rol === 'usuario'
@@ -135,6 +144,10 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
   const [enviando, setEnviando] = useState(false)
   const [confirmando, setConfirmando] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [escuchando, setEscuchando] = useState(false)
+  const [voz, setVoz] = useState(false)
+  const reconocimiento = useRef(null)
+  const pidiendoPermiso = useRef(false)
   const confirmandoRef = useRef(false)
   const fin = useRef(null)
   const sugerirNuevoChat = mensajes.length >= MENSAJES_PARA_SUGERIR_CHAT_NUEVO
@@ -172,6 +185,89 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
   useEffect(() => {
     fin.current?.scrollIntoView({ behavior: 'smooth' })
   }, [mensajes])
+
+  useEffect(() => () => reconocimiento.current?.abort?.(), [])
+
+  async function dictar() {
+    if (escuchando || pidiendoPermiso.current) {
+      reconocimiento.current?.stop()
+      return
+    }
+    const Reconocimiento = window.SpeechRecognition ?? window.webkitSpeechRecognition
+    if (!Reconocimiento) {
+      setAviso('Este navegador no tiene dictado por voz. Usa Chrome en Android o escritorio.')
+      return
+    }
+    if (!window.isSecureContext) {
+      setAviso('El dictado necesita HTTPS o localhost. Abre la app con conexión segura.')
+      return
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setAviso('Este navegador no tiene dictado por voz. Usa Chrome en Android o escritorio.')
+      return
+    }
+    pidiendoPermiso.current = true
+    setEscuchando(true)
+    try {
+      const flujo = await navigator.mediaDevices.getUserMedia({ audio: true })
+      flujo.getTracks().forEach((pista) => pista.stop())
+    } catch (fallo) {
+      pidiendoPermiso.current = false
+      setEscuchando(false)
+      const codigo = fallo?.name ?? 'desconocido'
+      setAviso(
+        codigo === 'NotFoundError'
+          ? 'No hay micrófono disponible en este dispositivo.'
+          : codigo === 'NotAllowedError'
+            ? 'Micrófono bloqueado. Revisa el candado junto a la dirección, permite Micrófono y recarga.'
+            : `No se pudo abrir el micrófono (${codigo}).`,
+      )
+      return
+    }
+    pidiendoPermiso.current = false
+    const actual = new Reconocimiento()
+    reconocimiento.current = actual
+    actual.lang = 'es-MX'
+    actual.interimResults = false
+    actual.maxAlternatives = 1
+    setEscuchando(true)
+    actual.onresult = (evento) => {
+      setTexto(Array.from(evento.results).map((r) => r[0].transcript).join(' '))
+    }
+    actual.onend = () => {
+      reconocimiento.current = null
+      setEscuchando(false)
+    }
+    actual.onerror = (evento) => {
+      reconocimiento.current = null
+      setEscuchando(false)
+      const codigo = evento.error ?? 'desconocido'
+      setAviso(
+        codigo === 'not-allowed'
+          ? 'Permiso de micrófono denegado. Actívalo en el navegador.'
+          : codigo === 'no-speech'
+            ? 'No te escuché. Intenta de nuevo.'
+            : codigo === 'network'
+              ? 'Este navegador no trae el servicio de dictado. Usa Chrome o escribe el mensaje.'
+              : `Falló el dictado (${codigo}). Intenta de nuevo.`,
+      )
+    }
+    try {
+      actual.start()
+    } catch {
+      reconocimiento.current = null
+      setEscuchando(false)
+      setAviso('Falló el dictado. Intenta de nuevo.')
+    }
+  }
+
+  function hablar(contenido) {
+    if (!voz || !window.speechSynthesis) return
+    window.speechSynthesis.cancel()
+    const vozTexto = new SpeechSynthesisUtterance(contenido.replaceAll('*', ''))
+    vozTexto.lang = 'es-MX'
+    window.speechSynthesis.speak(vozTexto)
+  }
 
   async function abrirHilo(id) {
     setHiloId(id)
@@ -282,6 +378,7 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
       setHiloId(vigente)
       localStorage.setItem(HILO_GUARDADO, vigente)
     }
+    hablar(respuesta.contenido)
   }
 
   async function confirmar(mensajeId, valor) {
@@ -303,6 +400,7 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
         },
         respuesta,
       ])
+      hablar(respuesta.contenido)
     } catch (fallo) {
       setAviso(fallo.message)
     } finally {
@@ -351,11 +449,25 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
           )}
           <Stack spacing={1} sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
             {mensajes.length === 0 && (
-              <Typography variant="body2" color="text.secondary">
-                Hola, soy el asistente. Dime qué registrar o en qué te ayudo:
-                un gasto, un ingreso, un ticket de soporte o tu resumen.
-                Nada se guarda sin tu confirmación.
-              </Typography>
+              <>
+                <Typography variant="body2" color="text.secondary">
+                  Hola, soy el asistente. Dime qué registrar o en qué te ayudo:
+                  un gasto, un ingreso, un ticket de soporte o tu resumen.
+                  Nada se guarda sin tu confirmación.
+                </Typography>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+                  {SUGERENCIAS.map((sugerencia) => (
+                    <Button
+                      key={sugerencia}
+                      size="small"
+                      variant="outlined"
+                      onClick={() => setTexto(sugerencia)}
+                    >
+                      {sugerencia}
+                    </Button>
+                  ))}
+                </Stack>
+              </>
             )}
             {mensajes.map((mensaje) => (
               <Burbuja
@@ -401,6 +513,18 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
             />
+            <IconButton onClick={dictar} color={escuchando ? 'error' : 'default'} aria-label="Dictar por voz">
+              <IconoMicrofono />
+            </IconButton>
+            <IconButton
+              onClick={() => {
+                setVoz((actual) => !actual)
+                if (voz) window.speechSynthesis?.cancel()
+              }}
+              aria-label="Leer respuestas en voz alta"
+            >
+              {voz ? <IconoVoz color="primary" /> : <IconoSinVoz />}
+            </IconButton>
             <IconButton type="submit" color="primary" disabled={enviando || !texto.trim()} aria-label="Enviar">
               <IconoEnviar />
             </IconButton>

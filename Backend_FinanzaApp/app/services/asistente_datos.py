@@ -32,6 +32,8 @@ def validar(herramienta, args, hilo_id=None):
             return _crear(args)
         if herramienta == "actualizar":
             return _actualizar(args)
+        if herramienta == "cambiar_estado":
+            return _cambiar_estado(args)
         if herramienta == "eliminar":
             return _eliminar(args)
         if herramienta == "lote":
@@ -61,6 +63,8 @@ def ejecutar(herramienta, args_json):
             return _insertar(args.get("entidad") or "", args)
         if herramienta == "actualizar":
             return _actualizar_directo(args)
+        if herramienta == "cambiar_estado":
+            return _estado_directo(args)
         if herramienta == "eliminar":
             return _eliminar_directo(args)
         return False, "", "Esa acción no se puede ejecutar."
@@ -94,14 +98,22 @@ def _consultar(args):
     orden = args.get("orden") or {}
 
     if entidad == "carteras":
-        payload, status = cartera_service.listar(
-            estado=(filtros.get("estado") or "ACTIVA"),
-            tipo=(filtros.get("tipo") or ""),
-            busqueda=(filtros.get("texto") or filtros.get("nombre") or ""),
+        estado = filtros.get("estado") or "ACTIVA"
+        estados = (
+            ["ACTIVA", "ARCHIVADA", "FINALIZADA"]
+            if estado in ("TODAS", "TODOS")
+            else [estado]
         )
-        if status != 200:
-            return None, payload.get("mensaje") or "No pude consultar las carteras."
-        filas = _extraer(payload.get("data"))
+        filas = []
+        for uno in estados:
+            payload, status = cartera_service.listar(
+                estado=uno,
+                tipo=(filtros.get("tipo") or ""),
+                busqueda=(filtros.get("texto") or filtros.get("nombre") or ""),
+            )
+            if status != 200:
+                return None, payload.get("mensaje") or "No pude consultar las carteras."
+            filas.extend(_extraer(payload.get("data")))
     elif entidad == "transacciones":
         cartera_id, error = _resolver_cartera(filtros.get("cartera"))
         if error:
@@ -121,6 +133,16 @@ def _consultar(args):
             ) or "No pude consultar las transacciones."
         filas = _extraer(payload.get("data"))
         filas = _filtrar_filas(filas, filtros, ("tipo", "descripcion"))
+        if filtros.get("tipo"):
+            filas = [f for f in filas if f.get("tipo") == filtros["tipo"]]
+        if filtros.get("categoria"):
+            buscada = str(filtros["categoria"]).lower()
+            filas = [
+                f
+                for f in filas
+                if buscada
+                in str((f.get("categoria") or {}).get("nombre") or "").lower()
+            ]
     elif entidad == "categorias":
         cartera_id, error = _resolver_cartera(filtros.get("cartera"))
         if error:
@@ -150,6 +172,7 @@ def _consultar(args):
         payload, status = soporte_service.listar_tickets(
             estado=filtros.get("estado") or filtros.get("estatus"),
             categoria=filtros.get("categoria"),
+            prioridad=filtros.get("prioridad"),
             busqueda=filtros.get("texto") or filtros.get("asunto"),
             por_pagina=str(min(limite, 100)),
         )
@@ -411,17 +434,104 @@ def _actualizar(args):
         rid = int(args.get("id"))
     except (TypeError, ValueError):
         return None, "Necesito el id del registro. Primero búscalo con consultar."
-    if entidad not in ("transacciones", "tickets", "pagos") or not isinstance(
-        datos, dict
-    ):
-        return None, "Solo puedo actualizar transacciones, tickets y pagos."
-    if entidad == "transacciones" and datos.get("categoria"):
-        return None, "Para cambiar la categoría, dime la cartera para resolverla."
+    if entidad not in (
+        "transacciones",
+        "tickets",
+        "pagos",
+        "carteras",
+    ) or not isinstance(datos, dict):
+        return None, "Puedo actualizar transacciones, tickets, pagos y carteras."
+    if not datos:
+        return None, "No mandaste campos para actualizar."
+
+    cuerpo = dict(datos)
+    if entidad == "transacciones":
+        cuerpo, error = _normalizar_transaccion(cuerpo, args)
+        if error:
+            return None, error
+    elif entidad == "carteras":
+        if "tipo" in cuerpo:
+            cuerpo["tipo"] = str(cuerpo["tipo"]).strip().upper()
+        if "presupuestoInicial" in cuerpo:
+            try:
+                cuerpo["presupuestoInicial"] = float(cuerpo["presupuestoInicial"])
+            except (TypeError, ValueError):
+                return None, "El presupuesto debe ser un número."
+        for campo in ("fechaInicio", "fechaFin"):
+            if cuerpo.get(campo):
+                try:
+                    date.fromisoformat(str(cuerpo[campo]))
+                except ValueError:
+                    return None, "Las fechas deben tener formato aaaa-MM-dd."
     detalle = f"Editar {entidad} #{rid}: " + ", ".join(
-        f"{k}={v}" for k, v in list(datos.items())[:5]
+        f"{k}={v}" for k, v in list(cuerpo.items())[:5]
     )
     return _propuesta(
-        "Actualizar registro", detalle, {"entidad": entidad, "id": rid, "datos": datos}
+        "Actualizar registro", detalle, {"entidad": entidad, "id": rid, "datos": cuerpo}
+    ), None
+
+
+def _normalizar_transaccion(datos, args):
+    """Normaliza y resuelve la categoría por nombre usando la cartera."""
+    if "monto" in datos:
+        try:
+            datos["monto"] = float(datos["monto"])
+        except (TypeError, ValueError):
+            return None, "El monto debe ser un número mayor a 0."
+        if datos["monto"] <= 0:
+            return None, "El monto debe ser un número mayor a 0."
+    if datos.get("fecha"):
+        try:
+            date.fromisoformat(str(datos["fecha"]))
+        except ValueError:
+            return None, "La fecha debe tener formato aaaa-MM-dd."
+        datos["fecha"] = str(datos["fecha"])
+    if datos.get("tipo"):
+        datos["tipo"] = str(datos["tipo"]).strip().upper()
+        if datos["tipo"] not in ("INGRESO", "GASTO"):
+            return None, "El tipo debe ser INGRESO o GASTO."
+    if datos.get("metodoPago"):
+        datos["metodoPago"] = str(datos["metodoPago"]).strip().upper()
+        if datos["metodoPago"] not in METODOS_PAGO:
+            return None, "El método de pago debe ser EFECTIVO, TARJETA o TRANSFERENCIA."
+    categoria = datos.pop("categoria", None)
+    if categoria:
+        cartera_id, error = _resolver_cartera(
+            datos.pop("cartera", None) or args.get("cartera")
+        )
+        if error:
+            return None, error
+        categoria_id, error = _resolver_categoria(cartera_id, categoria)
+        if error:
+            return None, error
+        datos["categoriaId"] = categoria_id
+    return datos, None
+
+
+def _cambiar_estado(args):
+    entidad = (args.get("entidad") or "").strip().lower()
+    accion = (args.get("accion") or "").strip().lower()
+    try:
+        rid = int(args.get("id"))
+    except (TypeError, ValueError):
+        return None, "Necesito el id del registro. Primero búscalo con consultar."
+    validas = {
+        "carteras": ("inactivar", "reactivar", "finalizar"),
+        "pagos": ("pausar", "reactivar", "marcar_hecho"),
+    }
+    if entidad not in validas or accion not in validas[entidad]:
+        return None, "Esa acción no es válida para esa entidad."
+    verbos = {
+        "inactivar": "Inactivar cartera",
+        "reactivar": "Reactivar",
+        "finalizar": "Finalizar cartera",
+        "pausar": "Pausar pago",
+        "marcar_hecho": "Registrar pago hecho",
+    }
+    return _propuesta(
+        verbos[accion],
+        f"{verbos[accion]}: {entidad} #{rid}.",
+        {"entidad": entidad, "id": rid, "accion": accion},
     ), None
 
 
@@ -460,10 +570,14 @@ def _lote(args):
         }
         if operacion.get("id") is not None:
             sub["id"] = operacion.get("id")
+        if operacion.get("accion"):
+            sub["accion"] = operacion.get("accion")
         if herramienta == "crear":
             propuesta, error = _crear(sub)
         elif herramienta == "actualizar":
             propuesta, error = _actualizar(sub)
+        elif herramienta == "cambiar_estado":
+            propuesta, error = _cambiar_estado(sub)
         elif herramienta == "eliminar":
             propuesta, error = _eliminar(sub)
         else:
@@ -527,6 +641,35 @@ def _actualizar_directo(args):
         payload, status = soporte_service.editar_ticket(rid, datos)
     elif entidad == "pagos":
         payload, status = pago_service.editar(rid, datos)
+    elif entidad == "carteras":
+        payload, status = cartera_service.editar(rid, datos)
+    else:
+        return False, "", "Esa acción no se puede ejecutar."
+    if status not in (200, 201) or not payload.get("ok"):
+        return False, "", payload.get("mensaje") or "No se pudo ejecutar la acción."
+    return True, payload.get("mensaje") or "Listo.", None
+
+
+def _estado_directo(args):
+    entidad, rid, accion = args.get("entidad"), args.get("id"), args.get("accion")
+    if entidad == "carteras":
+        acciones = {
+            "inactivar": cartera_service.inactivar,
+            "reactivar": cartera_service.reactivar,
+            "finalizar": cartera_service.finalizar,
+        }
+        if accion not in acciones:
+            return False, "", "Esa acción no es válida para una cartera."
+        payload, status = acciones[accion](rid)
+    elif entidad == "pagos":
+        if accion == "marcar_hecho":
+            payload, status = pago_service.marcar_hecho(rid, {})
+        elif accion == "pausar":
+            payload, status = pago_service.editar(rid, {"estado": "PAUSADO"})
+        elif accion == "reactivar":
+            payload, status = pago_service.editar(rid, {"estado": "ACTIVO"})
+        else:
+            return False, "", "Esa acción no es válida para un pago."
     else:
         return False, "", "Esa acción no se puede ejecutar."
     if status not in (200, 201) or not payload.get("ok"):
@@ -558,6 +701,8 @@ def _ejecutar_lote(args):
             ok, texto, error = _insertar(sub.get("entidad") or "", sub)
         elif herramienta == "actualizar":
             ok, texto, error = _actualizar_directo(sub)
+        elif herramienta == "cambiar_estado":
+            ok, texto, error = _estado_directo(sub)
         else:
             ok, texto, error = _eliminar_directo(sub)
         resultados.append(texto if ok else f"No se pudo: {error}")
@@ -644,9 +789,12 @@ def _normalizar_filtros(filtros):
         "VIAJE": "VIAJE",
         "EVENTO": "EVENTO",
         "OTRO": "OTRO",
+        "TODAS": "TODAS",
+        "TODOS": "TODAS",
+        "TODA": "TODAS",
     }
     salida = dict(filtros)
-    for clave in ("estado", "estatus", "estadoPago", "tipo"):
+    for clave in ("estado", "estatus", "estadoPago", "tipo", "prioridad"):
         valor = salida.get(clave)
         if isinstance(valor, str) and valor.strip():
             normal = mapa.get(valor.strip().upper())
@@ -691,19 +839,27 @@ def _ordenar(filas, orden):
 
 def _resumen_fila(entidad, fila):
     if entidad == "carteras":
-        return f"{fila.get('nombre')} ({fila.get('tipo')}) · {fila.get('estado')}"
+        return f"#{_id(fila, 'id')} {fila.get('nombre')} ({fila.get('tipo')}) · {fila.get('estado')}"
     if entidad == "transacciones":
         return (
-            f"{fila.get('fecha')} {fila.get('tipo')} "
+            f"#{_id(fila, 'idTransaccion', 'id')} {fila.get('fecha')} {fila.get('tipo')} "
             f"${float(fila.get('monto') or 0):,.2f} · {fila.get('descripcion') or 'sin descripción'}"
         )
     if entidad == "categorias":
-        return f"{fila.get('nombre')} ({fila.get('tipo')})"
+        return f"#{_id(fila, 'idCategoria', 'id')} {fila.get('nombre')} ({fila.get('tipo')})"
     if entidad == "pagos":
         return (
-            f"{fila.get('nombre')} ${float(fila.get('monto') or 0):,.2f} "
+            f"#{_id(fila, 'idPagoRecurrente', 'id')} {fila.get('nombre')} "
+            f"${float(fila.get('monto') or 0):,.2f} "
             f"{fila.get('frecuencia')} · {fila.get('estado')}"
         )
     if entidad == "tickets":
         return f"#{fila.get('idTicket')} {fila.get('asunto')} · {fila.get('estado')}"
     return ", ".join(f"{k}={v}" for k, v in list(fila.items())[:4])
+
+
+def _id(fila, *claves):
+    for clave in claves:
+        if fila.get(clave) is not None:
+            return fila[clave]
+    return "?"
