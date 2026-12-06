@@ -1,5 +1,6 @@
 import json
 import logging
+import sys
 
 import requests
 from flask import current_app
@@ -8,7 +9,12 @@ BASE_DEFAULT = "https://opencode.ai/zen/go/v1"
 MODELO_DEFAULT = "muse-spark-1.3-contributor"
 UA = "FinanzApp-Asistente/1.0"
 
-bitacora = logging.getLogger(__name__)
+bitacora = logging.getLogger("finanzapp.asistente")
+if not bitacora.handlers:
+    _manejador = logging.StreamHandler(sys.stdout)
+    _manejador.setFormatter(logging.Formatter("asistente: %(message)s"))
+    bitacora.addHandler(_manejador)
+bitacora.setLevel(logging.INFO)
 
 
 def configurado():
@@ -78,6 +84,62 @@ def completar(instrucciones, historial, herramientas, sesion, al_fragmento=None)
             flujo = False
             cuerpo.pop("stream", None)
 
+    return None
+
+
+def completar_vision(instrucciones, texto, imagen, sesion):
+    """Llama al API con una imagen. Devuelve el texto del modelo o None."""
+    clave = (current_app.config.get("ASISTENTE_API_KEY") or "").strip()
+    if not clave:
+        return None
+
+    cfg = current_app.config
+    base = (cfg.get("ASISTENTE_BASE_URL") or BASE_DEFAULT).rstrip("/")
+    cuerpo = {
+        "model": cfg.get("ASISTENTE_MODELO") or MODELO_DEFAULT,
+        "input": [
+            {"role": "system", "content": instrucciones},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "input_text", "text": texto},
+                    {"type": "input_image", "image_url": imagen},
+                ],
+            },
+        ],
+        "max_output_tokens": 4000,
+        "reasoning": {"effort": cfg.get("ASISTENTE_ESFUERZO") or "low"},
+    }
+
+    for intento in range(2):
+        try:
+            respuesta = requests.post(
+                f"{base}/responses",
+                headers={
+                    "Authorization": f"Bearer {clave}",
+                    "x-opencode-session": sesion,
+                    "User-Agent": UA,
+                    "Content-Type": "application/json",
+                },
+                json=cuerpo,
+                timeout=180,
+            )
+            if respuesta.status_code >= 500:
+                continue
+            respuesta.encoding = "utf-8"
+            if respuesta.status_code != 200:
+                bitacora.warning(
+                    "Asistente visión respondió %s: %s",
+                    respuesta.status_code,
+                    respuesta.text[:300],
+                )
+                return None
+            datos = _a_chat(respuesta.json())
+            return (datos or {}).get("contenido") or None
+        except Exception as error:
+            bitacora.warning(
+                "No se pudo analizar la imagen (intento %s): %s", intento + 1, error
+            )
     return None
 
 

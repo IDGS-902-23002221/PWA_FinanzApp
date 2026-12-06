@@ -154,3 +154,50 @@ def test_normalizar_filtros_tolera_variantes():
         {"estado": "activas", "tipo": "gastos", "texto": "luz"}
     )
     assert filtros == {"estado": "ACTIVA", "tipo": "GASTO", "texto": "luz"}
+
+
+def test_ticket_sin_token():
+    respuesta = _cliente().post("/asistente/ticket", json={"imagen": "x"})
+    assert respuesta.status_code == 401
+
+
+def test_ticket_imagen_invalida(_app):
+    payload, status = asistente_service.analizar_ticket(1, "Ana", "no-es-imagen")
+    assert status == 400
+    assert payload["ok"] is False
+
+
+def test_json_ticket_lee_productos():
+    texto = (
+        '{"tipo":"GASTO","total":83,"comercio":"La Estrella","fecha":null,'
+        '"productos":[{"nombre":"Leche","cantidad":2,"precio":25.5}]}'
+    )
+    leido = asistente_service._json_ticket(texto)
+    assert leido["tipo"] == "GASTO"
+    assert leido["total"] == 83
+    assert leido["productos"][0]["nombre"] == "Leche"
+    assert asistente_service._json_ticket("no es json") is None
+    assert asistente_service._json_ticket('{"tipo":"OTRO","total":5}') is None
+
+
+def test_ticket_propone_transaccion(_app, usuario_id, monkeypatch):
+    monkeypatch.setattr(
+        "app.services.asistente_service.cliente.completar_vision",
+        lambda *a, **k: (
+            '{"tipo":"GASTO","total":83,"comercio":"La Estrella","fecha":null,'
+            '"productos":[{"nombre":"Leche","cantidad":2,"precio":25.5}]}'
+        ),
+    )
+    # La resolución de categoría usa el usuario del JWT; aquí solo probamos el armado.
+    monkeypatch.setattr(
+        "app.services.asistente_datos._resolver_categoria",
+        lambda cartera_id, valor: (10, None),
+    )
+    payload, status = asistente_service.analizar_ticket(
+        usuario_id, "Ana", "data:image/png;base64,AAAA", cartera=1
+    )
+    assert status == 200
+    data = payload["data"]
+    assert data["propuesta"] is not None
+    assert "La Estrella" in data["contenido"]
+    asistente_service.eliminar_hilo(usuario_id, data["hiloId"])

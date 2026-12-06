@@ -427,6 +427,28 @@ def _crear_categoria(datos):
     ), None
 
 
+def propuesta_ticket(leido, cartera_id):
+    """Arma la propuesta de transacción a partir del ticket leído por visión."""
+    productos = leido.get("productos") or []
+    partes = ", ".join(f"{p['nombre']} x{p['cantidad']:g}" for p in productos[:6])
+    descripcion = (leido.get("comercio") or "Ticket").strip()
+    if partes:
+        descripcion = f"{descripcion}: {partes}"
+    datos = {
+        "cartera": cartera_id,
+        "tipo": leido["tipo"],
+        "monto": leido["total"],
+        "fecha": leido.get("fecha") or date.today().isoformat(),
+        "descripcion": descripcion[:500],
+    }
+    if leido["tipo"] == "GASTO":
+        datos["categoria"] = "Otros"
+    propuesta, error = _crear_transaccion(datos)
+    if propuesta is not None:
+        propuesta["detalle"] = f"{propuesta['detalle']} {descripcion[:200]}"
+    return propuesta, error
+
+
 def _actualizar(args):
     entidad = (args.get("entidad") or "").strip().lower()
     datos = args.get("datos") or {}

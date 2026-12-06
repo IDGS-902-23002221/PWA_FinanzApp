@@ -131,6 +131,24 @@ def enviar_mensaje_flujo():
     )
 
 
+@asistente_bp.post("/ticket")
+@jwt_required()
+def analizar_ticket():
+    if (respuesta := _limitado()) is not None:
+        return respuesta
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return error("El cuerpo debe ser un objeto JSON.")
+    payload, status = asistente_service.analizar_ticket(
+        current_user.idUsuario,
+        _nombre(current_user),
+        datos.get("imagen"),
+        datos.get("hiloId"),
+        datos.get("cartera"),
+    )
+    return jsonify(payload), status
+
+
 @asistente_bp.post("/confirmar")
 @jwt_required()
 def confirmar():

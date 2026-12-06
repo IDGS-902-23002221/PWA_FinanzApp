@@ -18,6 +18,15 @@ export async function enviarMensaje(texto, hiloId) {
   return data
 }
 
+export async function analizarTicket(imagen, hiloId, cartera) {
+  const { data } = await clienteHttp.post('/asistente/ticket', {
+    imagen,
+    hiloId: hiloId ?? null,
+    cartera: cartera ?? null,
+  })
+  return data
+}
+
 export function enviarFlujo(texto, hiloId, alEvento) {
   return clienteHttp.flujo(
     '/asistente/mensaje/flujo',

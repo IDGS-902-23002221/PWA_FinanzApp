@@ -1,9 +1,10 @@
 """Orquesta al asistente: historial en BD, propuestas con confirmación y ejecución."""
 
+import json
 import logging
 import sys
 import time
-from datetime import timedelta
+from datetime import date, timedelta
 
 from app.extensions import db
 from app.utils import seguridad
@@ -85,6 +86,190 @@ def propuesta_pendiente(hilo_id):
         "detalle": mensaje.propuestaResumen or mensaje.contenido,
         "args_json": mensaje.propuestaArgs or "{}",
     }
+
+
+def analizar_ticket(usuario_id, nombre, imagen, hilo_id=None, cartera=None):
+    """Lee una foto de ticket, detecta tipo/total/productos y propone el registro."""
+    if not isinstance(imagen, str) or not imagen.startswith("data:image/"):
+        return {
+            "ok": False,
+            "mensaje": "Manda la foto del ticket como imagen (JPG o PNG).",
+        }, 400
+    if len(imagen) > 8_000_000:
+        return {
+            "ok": False,
+            "mensaje": "La foto es muy grande. Toma otra o reduce la calidad.",
+        }, 400
+    if not cliente.configurado():
+        return {
+            "ok": False,
+            "mensaje": "El asistente aún no está configurado en el servidor.",
+        }, 502
+
+    hilo = _hilo(usuario_id, hilo_id)
+    if hilo is None:
+        hilo = HiloAsistente(usuarioId=usuario_id, titulo="Ticket de compra")
+        db.session.add(hilo)
+        db.session.flush()
+    db.session.add(
+        MensajeAsistente(
+            hiloId=hilo.idHilo, rol="usuario", contenido="[foto de ticket]"
+        )
+    )
+    hilo.fechaActualizacion = seguridad.ahora_utc()
+    db.session.commit()
+
+    texto = cliente.completar_vision(
+        _INSTRUCCIONES_TICKET,
+        "Lee el ticket y devuelve solo el JSON.",
+        imagen,
+        f"ticket-{hilo.idHilo}",
+    )
+    if not texto:
+        dto = _guardar(
+            hilo,
+            "asistente",
+            "No pude leer la foto. Intenta con más luz y la foto derecha.",
+        )
+        return {
+            "ok": True,
+            "data": {**dto, "hiloId": str(hilo.idHilo)},
+            "mensaje": "Respuesta generada.",
+        }, 200
+
+    leido = _json_ticket(texto)
+    if leido is None:
+        dto = _guardar(
+            hilo,
+            "asistente",
+            "No reconocí un ticket en la foto. Prueba con una toma más cercana.",
+        )
+        return {
+            "ok": True,
+            "data": {**dto, "hiloId": str(hilo.idHilo)},
+            "mensaje": "Respuesta generada.",
+        }, 200
+
+    cartera_id, error = _cartera_del_ticket(cartera, usuario_id)
+    if error:
+        dto = _guardar(hilo, "asistente", error)
+        return {
+            "ok": True,
+            "data": {**dto, "hiloId": str(hilo.idHilo)},
+            "mensaje": "Respuesta generada.",
+        }, 200
+
+    propuesta, error = datos.propuesta_ticket(leido, cartera_id)
+    if propuesta is None:
+        dto = _guardar(
+            hilo, "asistente", error or "No pude armar el registro del ticket."
+        )
+        return {
+            "ok": True,
+            "data": {**dto, "hiloId": str(hilo.idHilo)},
+            "mensaje": "Respuesta generada.",
+        }, 200
+
+    dto = _guardar_propuesta(hilo, "crear", propuesta, _intro_ticket(leido))
+    return {
+        "ok": True,
+        "data": {**dto, "hiloId": str(hilo.idHilo)},
+        "mensaje": "Respuesta generada.",
+    }, 200
+
+
+_INSTRUCCIONES_TICKET = """Eres un lector de tickets de compra mexicanos.
+Devuelve SOLO JSON válido, sin texto adicional ni bloques de código, con esta forma:
+{"tipo":"GASTO"|"INGRESO","total":numero,"comercio":texto,"fecha":"aaaa-mm-dd"|null,
+ "productos":[{"nombre":texto,"cantidad":numero,"precio":numero}]}
+Reglas:
+- Un ticket de compra, nota o recibo de venta es GASTO. Un comprobante de depósito,
+  nómina o devolución a tu favor es INGRESO.
+- total es el monto final pagado o recibido, con número (sin signo $).
+- productos: cada línea con su cantidad y precio unitario. Si no se distingue,
+  usa cantidad 1 y el precio de la línea.
+- Si la fecha no aparece, usa null. No inventes datos."""
+
+
+def _json_ticket(texto):
+    limpio = texto.strip()
+    if limpio.startswith("```"):
+        limpio = limpio.strip("`")
+        if limpio.lower().startswith("json"):
+            limpio = limpio[4:]
+    inicio, fin = limpio.find("{"), limpio.rfind("}")
+    if inicio < 0 or fin <= inicio:
+        return None
+    try:
+        leido = json.loads(limpio[inicio : fin + 1])
+    except ValueError:
+        return None
+    if not isinstance(leido, dict):
+        return None
+    tipo = str(leido.get("tipo") or "").strip().upper()
+    if tipo not in ("INGRESO", "GASTO"):
+        return None
+    try:
+        total = float(leido.get("total"))
+    except (TypeError, ValueError):
+        return None
+    if total <= 0:
+        return None
+    productos = []
+    for item in leido.get("productos") or []:
+        if not isinstance(item, dict) or not item.get("nombre"):
+            continue
+        try:
+            cantidad = float(item.get("cantidad") or 1)
+            precio = float(item.get("precio") or 0)
+        except (TypeError, ValueError):
+            continue
+        productos.append(
+            {"nombre": str(item["nombre"])[:80], "cantidad": cantidad, "precio": precio}
+        )
+    fecha = leido.get("fecha")
+    if fecha:
+        try:
+            date.fromisoformat(str(fecha))
+        except ValueError:
+            fecha = None
+    return {
+        "tipo": tipo,
+        "total": total,
+        "comercio": str(leido.get("comercio") or "Ticket")[:120],
+        "fecha": fecha,
+        "productos": productos[:30],
+    }
+
+
+def _intro_ticket(leido):
+    lineas = [
+        f"- {p['nombre']} x{p['cantidad']:g} ${p['precio']:,.2f}"
+        for p in leido["productos"][:8]
+    ]
+    detalle = "\n".join(lineas)
+    return (
+        f"Detecté un {leido['tipo'].lower()} de ${leido['total']:,.2f} MXN en "
+        f"{leido['comercio']}." + (f"\n{detalle}" if detalle else "")
+    )
+
+
+def _cartera_del_ticket(cartera, usuario_id):
+    if cartera:
+        return datos._resolver_cartera(cartera)
+    from app.services import cartera_service
+
+    payload, status = cartera_service.listar(estado="ACTIVA")
+    activas = (payload.get("data") or []) if status == 200 else []
+    if not activas:
+        return (
+            None,
+            "No tienes carteras activas. Crea una en la pantalla Carteras y reintenta.",
+        )
+    if len(activas) == 1:
+        return activas[0].get("id"), None
+    nombres = ", ".join(c.get("nombre", "") for c in activas)
+    return None, f"¿En qué cartera registro el ticket? Tienes: {nombres}."
 
 
 def conversar(usuario_id, nombre, texto, hilo_id=None, al_fragmento=None):
@@ -468,8 +653,6 @@ def _es_confirmacion(texto):
 
 
 def _instrucciones(nombre, usuario_id):
-    from datetime import date
-
     return f"""{negocio.CONTEXTO}
 
 REGLAS DE OPERACIÓN (obligatorias):

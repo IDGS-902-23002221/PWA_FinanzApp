@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import {
+  IconoCamara,
   IconoEliminar,
   IconoEnviar,
   IconoHistorial,
@@ -27,6 +28,7 @@ import {
   IconoVoz,
 } from './IconosAsistente.jsx'
 import {
+  analizarTicket,
   confirmarPropuesta,
   eliminarHilo,
   enviarFlujo,
@@ -148,6 +150,7 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
   const [voz, setVoz] = useState(false)
   const reconocimiento = useRef(null)
   const pidiendoPermiso = useRef(false)
+  const fotoInput = useRef(null)
   const confirmandoRef = useRef(false)
   const fin = useRef(null)
   const sugerirNuevoChat = mensajes.length >= MENSAJES_PARA_SUGERIR_CHAT_NUEVO
@@ -381,8 +384,69 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
     hablar(respuesta.contenido)
   }
 
-  async function confirmar(mensajeId, valor) {
-    if (confirmandoRef.current) {
+  function leerImagen(archivo) {
+    return new Promise((resolver, rechazar) => {
+      const lector = new FileReader()
+      lector.onload = () => {
+        const imagen = new Image()
+        imagen.onload = () => {
+          const maximo = 1600
+          const escala = Math.min(1, maximo / Math.max(imagen.width, imagen.height))
+          const lienzo = document.createElement('canvas')
+          lienzo.width = Math.round(imagen.width * escala)
+          lienzo.height = Math.round(imagen.height * escala)
+          lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height)
+          resolver(lienzo.toDataURL('image/jpeg', 0.82))
+        }
+        imagen.onerror = () => rechazar(new Error('No pude leer la foto.'))
+        imagen.src = lector.result
+      }
+      lector.onerror = () => rechazar(new Error('No pude leer la foto.'))
+      lector.readAsDataURL(archivo)
+    })
+  }
+
+  async function enviarFoto(evento) {
+    const archivo = evento.target.files?.[0]
+    evento.target.value = ''
+    if (!archivo || enviando) return
+    if (!navigator.onLine) {
+      setAviso('Sin conexión: el asistente necesita internet.')
+      return
+    }
+
+    setEnviando(true)
+    setAviso('')
+    setMensajes((actual) => [
+      ...actual,
+      { id: `local-${Date.now()}-foto`, rol: 'usuario', contenido: '[foto de ticket]' },
+      { id: `local-${Date.now()}-a`, rol: 'asistente', contenido: 'Leyendo el ticket…' },
+    ])
+
+    try {
+      const imagen = await leerImagen(archivo)
+      const respuesta = await analizarTicket(imagen, hiloId)
+      setMensajes((actual) => [
+        ...actual.filter((m) => !String(m.id).startsWith('local-')),
+        { id: `local-${Date.now()}-foto`, rol: 'usuario', contenido: '[foto de ticket]' },
+        respuesta,
+      ])
+      const lista = await listarHilos()
+      setHilos(lista)
+      if (respuesta.hiloId && respuesta.hiloId !== hiloId) {
+        setHiloId(respuesta.hiloId)
+        localStorage.setItem(HILO_GUARDADO, respuesta.hiloId)
+      }
+      hablar(respuesta.contenido)
+    } catch (fallo) {
+      setAviso(fallo.message)
+      setMensajes((actual) => actual.filter((m) => !String(m.id).startsWith('local-')))
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  async function confirmar(mensajeId, valor) {    if (confirmandoRef.current) {
       return
     }
     confirmandoRef.current = true
@@ -512,6 +576,21 @@ export default function PanelAsistente({ sx, onNuevoChat }) {
               placeholder="Ej. registra un gasto de 250 en transporte…"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
+            />
+            <IconButton
+              onClick={() => fotoInput.current?.click()}
+              disabled={enviando}
+              aria-label="Tomar foto de un ticket"
+            >
+              <IconoCamara />
+            </IconButton>
+            <input
+              ref={fotoInput}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              onChange={enviarFoto}
             />
             <IconButton onClick={dictar} color={escuchando ? 'error' : 'default'} aria-label="Dictar por voz">
               <IconoMicrofono />
