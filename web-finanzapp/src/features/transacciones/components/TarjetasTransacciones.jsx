@@ -1,6 +1,7 @@
 import { Box, Button, Stack, Typography } from '@mui/material'
 import { formatearFecha, formatearMonto } from '../../../utils/formato.js'
 import Tarjeta from '../../../components/ui/Tarjeta.jsx'
+import { verComprobante } from '../services/comprobanteApi.js'
 
 export default function TarjetasTransacciones({ items,puedeEditar,onEditar,onEliminar,
 }) {
@@ -50,6 +51,11 @@ export default function TarjetasTransacciones({ items,puedeEditar,onEditar,onEli
             </Typography>
             {puedeEditar && (
               <>
+                {item.comprobanteUrl && (
+                  <Button size="small" onClick={() => verComprobante(item.comprobanteUrl)}>
+                    Comprobante
+                  </Button>
+                )}
                 <Button size="small" onClick={() => onEditar(item)}>
                   Editar
                 </Button>

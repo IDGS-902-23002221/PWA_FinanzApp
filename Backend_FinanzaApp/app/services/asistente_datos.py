@@ -427,7 +427,7 @@ def _crear_categoria(datos):
     ), None
 
 
-def propuesta_ticket(leido, cartera_id):
+def propuesta_ticket(leido, cartera_id, imagen=None):
     """Arma la propuesta de transacción a partir del ticket leído por visión."""
     productos = leido.get("productos") or []
     partes = ", ".join(f"{p['nombre']} x{p['cantidad']:g}" for p in productos[:6])
@@ -445,8 +445,17 @@ def propuesta_ticket(leido, cartera_id):
         datos["categoria"] = "Otros"
     propuesta, error = _crear_transaccion(datos)
     if propuesta is not None:
+        propuesta["args_json"] = _con_comprobante(propuesta["args_json"], imagen)
         propuesta["detalle"] = f"{propuesta['detalle']} {descripcion[:200]}"
     return propuesta, error
+
+
+def _con_comprobante(args_json, imagen):
+    if not imagen:
+        return args_json
+    datos = json.loads(args_json)
+    datos.setdefault("datos", {})["comprobanteBase64"] = imagen
+    return json.dumps(datos, ensure_ascii=False)
 
 
 def _actualizar(args):
@@ -648,7 +657,14 @@ def _insertar(entidad, args):
         return False, "", "Esa acción no se puede ejecutar."
     if status not in (200, 201) or not payload.get("ok"):
         return False, "", payload.get("mensaje") or "No se pudo ejecutar la acción."
-    return True, payload.get("mensaje") or "Listo.", None
+    mensaje = payload.get("mensaje") or "Listo."
+    if entidad == "transacciones":
+        url = ((payload.get("data") or {}).get("transaccion") or {}).get(
+            "comprobanteUrl"
+        )
+        if url:
+            mensaje += " La foto del ticket quedó guardada como comprobante."
+    return True, mensaje, None
 
 
 def _actualizar_directo(args):

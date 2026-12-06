@@ -57,6 +57,8 @@ class Transaccion(db.Model):
     descripcion = db.Column(db.Unicode(500))
     metodoPago = db.Column(db.String(15))
     comprobanteUrl = db.Column(db.Unicode(500))
+    comprobanteImagen = db.Column(db.LargeBinary)
+    comprobanteMime = db.Column(db.String(20))
     estado = db.Column(db.String(10), nullable=False, server_default="ACTIVO")
     fechaTransaccion = db.Column(
         DATETIME2, nullable=False, server_default=db.func.sysutcdatetime()

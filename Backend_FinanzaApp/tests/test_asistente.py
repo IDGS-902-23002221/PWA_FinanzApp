@@ -147,6 +147,19 @@ def test_limite_por_usuario():
     assert asistente_limite.excedido(999002) is False
 
 
+def test_comprobante_se_decodifica():
+    from app.services import transaccion_service as servicio
+
+    imagen, mime, error = servicio._decodificar_comprobante(
+        "data:image/png;base64,iVBORw0KGgo="
+    )
+    assert error is None and mime == "image/png" and imagen
+    _, _, error = servicio._decodificar_comprobante("data:image/gif;base64,R0lGOD")
+    assert "JPG, PNG" in error
+    _, _, error = servicio._decodificar_comprobante("no-base64!!")
+    assert error
+
+
 def test_normalizar_filtros_tolera_variantes():
     from app.services import asistente_datos as datos
 

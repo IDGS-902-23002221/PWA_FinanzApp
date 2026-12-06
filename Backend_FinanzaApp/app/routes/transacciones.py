@@ -1,4 +1,4 @@
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, Response, jsonify, request
 from flask_jwt_extended import jwt_required
 
 from app.services import transaccion_service
@@ -47,3 +47,17 @@ def actualizar(idTransaccion):
 def eliminar(idTransaccion):
     payload, status = transaccion_service.eliminar(idTransaccion)
     return jsonify(payload), status
+
+
+@transacciones_bp.get("/transacciones/<int:idTransaccion>/comprobante")
+@jwt_required()
+def comprobante(idTransaccion):
+    payload, status = transaccion_service.comprobante(idTransaccion)
+    if status != 200:
+        return jsonify(payload), status
+    datos = payload["data"]
+    return Response(
+        datos["contenido"],
+        mimetype=datos["mime"],
+        headers={"Cache-Control": "private, max-age=86400"},
+    )

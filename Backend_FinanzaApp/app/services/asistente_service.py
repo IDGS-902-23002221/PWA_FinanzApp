@@ -159,7 +159,7 @@ def analizar_ticket(usuario_id, nombre, imagen, hilo_id=None, cartera=None):
             "mensaje": "Respuesta generada.",
         }, 200
 
-    propuesta, error = datos.propuesta_ticket(leido, cartera_id)
+    propuesta, error = datos.propuesta_ticket(leido, cartera_id, imagen)
     if propuesta is None:
         dto = _guardar(
             hilo, "asistente", error or "No pude armar el registro del ticket."
