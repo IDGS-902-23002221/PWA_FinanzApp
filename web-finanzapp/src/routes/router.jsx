@@ -18,8 +18,10 @@ import ColaboradoresCartera from '../features/colaboradores/pages/ColaboradoresC
 import InvitacionCartera from '../features/invitaciones/pages/InvitacionCartera.jsx'
 import PagosCartera from '../features/pagos-recurrentes/pages/PagosCartera.jsx'
 import CierreBalance from '../features/balance/pages/CierreBalance.jsx'
+import Asistente from '../features/asistente/pages/Asistente.jsx'
 import Ajustes from '../features/ajustes/pages/Ajustes.jsx'
 import InicioAdmin from '../features/admin/pages/InicioAdmin.jsx'
+import MonitoreoAdmin from '../features/admin/pages/MonitoreoAdmin.jsx'
 import BuzonComentarios from '../features/comentarios/pages/BuzonComentarios.jsx'
 import { ROLES } from '../utils/constants.js'
 import MisTickets from '../features/soporte/pages/MisTickets.jsx'
@@ -41,7 +43,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <PanelLayout />,
-        children: [{ path: '/ajustes', element: <Ajustes /> }],
+        children: [{ path: '/ajustes', element: <Ajustes /> }, { path: '/asistente', element: <Asistente /> }],
       },
       {
         element: <RoleRoute roles={[ROLES.CLIENTE]} />,
@@ -76,6 +78,7 @@ export const router = createBrowserRouter([
             element: <PanelLayout />,
             children: [
               { path: '/admin', element: <InicioAdmin /> },
+              { path: '/admin/monitoreo', element: <MonitoreoAdmin /> },
               { path: '/admin/comentarios', element: <BuzonComentarios /> },
             ],
           },

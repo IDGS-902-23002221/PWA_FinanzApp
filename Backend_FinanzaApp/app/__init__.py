@@ -26,7 +26,7 @@ def create_app():
     jwt.init_app(app)
     configurar_logs(app)
 
-     # CORS solo para los orígenes de desarrollo configurados. En producción el
+    # CORS solo para los orígenes de desarrollo configurados. En producción el
     # SPA lo sirve este mismo Flask (wwwroot), así que no hace falta CORS.
     origenes = {
         origen.strip()
@@ -55,6 +55,7 @@ def create_app():
 
     from app import models
     from app.routes.admin import admin_bp
+    from app.routes.asistente import asistente_bp
     from app.routes.auth import auth_bp
     from app.routes.carteras import carteras_bp
     from app.routes.categorias import categorias_bp
@@ -71,6 +72,7 @@ def create_app():
     from app.routes.monitoreo import monitoreo_bp
 
     app.register_blueprint(admin_bp)
+    app.register_blueprint(asistente_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(carteras_bp)
     app.register_blueprint(categorias_bp)
