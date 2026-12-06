@@ -12,10 +12,20 @@ comentarios_bp = Blueprint("comentarios", __name__, url_prefix="/comentarios")
 def listar():
     payload, status = comentario_service.listar_comentarios(
         pagina=request.args.get("pagina", "1"),
-        por_pagina=request.args.get("porPagina", "20"),
+        por_pagina=request.args.get("porPagina", "10"),
+        estado=request.args.get("estado"),
     )
     return jsonify(payload), status
 
+@comentarios_bp.patch("/<int:idComentario>/estado")
+@jwt_required()
+def estado(idComentario):
+    datos = request.get_json(silent=True)
+    if not isinstance(datos, dict):
+        return error("El cuerpo debe ser un objeto JSON.")
+    nuevo_estado = datos.get("estado")
+    payload, status = comentario_service.cambiar_estado_comentario(idComentario, nuevo_estado)
+    return jsonify(payload), status
 
 @comentarios_bp.post("/<int:idComentario>/archivar")
 @jwt_required()
