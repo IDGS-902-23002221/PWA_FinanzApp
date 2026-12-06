@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Dialog, DialogContent, DialogTitle, Fab, IconButton, Typography, useMediaQuery } from '@mui/material'
+import { Box, Dialog, DialogContent, Fab, IconButton, Typography, useMediaQuery } from '@mui/material'
 import { useTheme } from '@mui/material/styles'
 import PanelAsistente from './PanelAsistente.jsx'
 import { IconoAsistente, IconoCerrar, IconoExpandir } from './IconosAsistente.jsx'
-
-const POSICION_BURBUJA = 'finanzapp-asistente-burbuja-pos'
 
 export default function BurbujaAsistente() {
   const tema = useTheme()
@@ -13,13 +11,8 @@ export default function BurbujaAsistente() {
   const ubicacion = useLocation()
   const navegar = useNavigate()
   const [abierto, setAbierto] = useState(false)
-  const [pos, setPos] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(POSICION_BURBUJA)) ?? { x: 0, y: 0 }
-    } catch {
-      return { x: 0, y: 0 }
-    }
-  })
+  // La posición vive en memoria: se reinicia al recargar.
+  const [pos, setPos] = useState({ x: 0, y: 0 })
   const arrastre = useRef(null)
   const burbuja = useRef(null)
 
@@ -55,11 +48,6 @@ export default function BurbujaAsistente() {
     }
     const limitada = limitar(nueva)
     setPos(limitada)
-    try {
-      localStorage.setItem(POSICION_BURBUJA, JSON.stringify(limitada))
-    } catch {
-      // Sin almacenamiento: la posición solo dura la sesión.
-    }
   }
 
   function irPantallaCompleta() {
@@ -105,19 +93,51 @@ export default function BurbujaAsistente() {
         fullWidth
         maxWidth="md"
         fullScreen={esMovil}
+        slotProps={{ paper: { sx: { borderRadius: esMovil ? 0 : 'var(--radio-lg)' } } }}
       >
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <IconoAsistente color="primary" />
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            Asistente
-          </Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            px: 2,
+            py: 1.25,
+            borderBottom: '1px solid var(--color-borde)',
+            backgroundColor: 'var(--color-superficie)',
+          }}
+        >
+          <Box
+            aria-hidden
+            sx={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              display: 'grid',
+              placeItems: 'center',
+              backgroundColor: 'var(--color-superficie-suave)',
+              color: 'var(--color-primario)',
+            }}
+          >
+            <IconoAsistente sx={{ fontSize: 19 }} />
+          </Box>
+          <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Typography sx={{ fontSize: '0.9rem', fontWeight: 700, lineHeight: 1.2 }}>
+              Asistente
+            </Typography>
+            <Typography
+              noWrap
+              sx={{ fontSize: '0.75rem', color: 'var(--color-texto-terciario)' }}
+            >
+              Finanzas al día, sin llenar formularios
+            </Typography>
+          </Box>
           <IconButton size="small" onClick={irPantallaCompleta} aria-label="Abrir en pantalla completa">
-            <IconoExpandir />
+            <IconoExpandir sx={{ fontSize: 20 }} />
           </IconButton>
           <IconButton size="small" onClick={() => setAbierto(false)} aria-label="Cerrar">
-            <IconoCerrar />
+            <IconoCerrar sx={{ fontSize: 20 }} />
           </IconButton>
-        </DialogTitle>
+        </Box>
 
         <DialogContent sx={{ p: 0, display: 'flex', flexDirection: 'column', height: '68vh' }}>
           <PanelAsistente sx={{ height: '100%' }} />
