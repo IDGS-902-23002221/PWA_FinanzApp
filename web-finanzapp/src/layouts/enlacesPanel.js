@@ -48,6 +48,11 @@ export const ENLACES_PANEL = {
       texto: 'Tickets',
       grupo: 'Principal',
     },
+    {
+      ruta: '/admin/trabajadores',
+      texto: 'Trabajadores',
+      grupo: 'Principal',
+    },
     ENLACE_ASISTENTE,
     ENLACE_AJUSTES,
   ],
