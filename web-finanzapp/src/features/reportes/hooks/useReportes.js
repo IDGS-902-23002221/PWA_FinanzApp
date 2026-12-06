@@ -1,129 +1,137 @@
 import { useEffect, useState } from 'react'
-import { filtrarCarteras, listarPeriodos} from '../../carteras/services/carterasApi.js'
+import { filtrarCarteras, listarPeriodos } from '../../carteras/services/carterasApi.js'
 import { descargarReporte, obtenerVistaPreviaReporte } from '../services/reportesApi.js'
-import { ETIQUETAS_TIPO, FILTROS_INICIALES, ORDEN_TIPOS} from '../constantes.js'
-import { construirFiltros, idPeriodoDePreset } from '../filtros.js'
+import { ETIQUETAS_TIPO, FILTROS_INICIALES, ORDEN_TIPOS } from '../constantes/constantes.js'
+import { construirFiltros } from '../utils/filtros.js'
 
-export default function useReportes(){
-    const [carteras, setCarteras] = useState([])
-    const [periodos, setPeriodos] = useState([])
-    const [filtros, setFiltros] = useState(FILTROS_INICIALES)
-    const [reporte, setReporte] = useState(null)
-    const [error, setError] = useState('')
-    const [exportando, setExportando] = useState('')
+export default function useReportes() {
+  const [carteras, setCarteras] = useState([])
+  const [periodos, setPeriodos] = useState([])
+  const [filtros, setFiltros] = useState(FILTROS_INICIALES)
+  const [reporte, setReporte] = useState(null)
+  const [error, setError] = useState('')
+  const [exportando, setExportando] = useState('')
 
-    // carga solo las carteras donde el usuario es propietario  
-    useEffect(() => {
-        let vigente = true
+  useEffect(() => {
+    let vigente = true
 
-        async function cargarCarteras() {
-            try{
-                const activas = await filtrarCarteras({ estado: 'ACTIVA' })
-                const finalizadas = await filtrarCarteras({ estado: 'FINALIZADA' })
-                const todas = [...activas.carteras, ...finalizadas.carteras]
-                const propias = todas.filter((cartera) => cartera.rol === 'Propietario')
-                if (vigente) setCarteras(propias)
-            }catch{
-                if(vigente) setCarteras([])
-            }
-        }
-        cargarCarteras()
-        return () => {
-            vigente = false
-        }
-    },[])
+    async function cargarCarteras() {
+      try {
+        const [activas, finalizadas] = await Promise.all([
+          filtrarCarteras({ estado: 'ACTIVA' }),
+          filtrarCarteras({ estado: 'FINALIZADA' }),
+        ])
+        const propias = [...activas.carteras, ...finalizadas.carteras].filter(
+          (cartera) => cartera.rol === 'Propietario',
+        )
 
-    // carga los periodos de la cartera elegida 
-    useEffect(() => {
-        if(!filtros.carteraId) return 
-
-        let vigente = true 
-
-        listarPeriodos(filtros.carteraId)
-        .then((datos)=>{
-            if (vigente) setPeriodos(datos)
-        })
-        .catch(() => {
-            if (vigente) setPeriodos([])
-        })
-    return () => {
-        vigente = false 
+        if (vigente) setCarteras(propias)
+      } catch {
+        if (vigente) setCarteras([])
+      }
     }
-    }, [filtros.carteraId])
 
-    //revisa si ya hay cartera y periodo para pedir la vista previa 
-    const esPeriodoDeCartera = Boolean(idPeriodoDePreset(filtros.preset))
-    const periodoListo = esPeriodoDeCartera || (filtros.preset === 'personalizado' ? Boolean(filtros.fechaInicio && filtros.fechaFin) : Boolean (filtros.preset))
+    cargarCarteras()
+    return () => {
+      vigente = false
+    }
+  }, [])
 
-    const consultaLista = Boolean(filtros.carteraId) && periodoListo
+  useEffect(() => {
+    if (!filtros.carteraId) return undefined
 
-    // pide la vista previa cuando los filtros ya estan completos 
-    useEffect(() => {
-        if (!consultaLista) return
-
-        let vigente = true
-
-        obtenerVistaPreviaReporte(construirFiltros(filtros))
-        .then((datos) => {
-            if(vigente){
-                setReporte(datos)
-                setError('')
-            }
-        })
-        .catch((fallo) => {
-            if(vigente) setError(fallo.message)
-        })
+    let vigente = true
+    listarPeriodos(filtros.carteraId)
+      .then((datos) => {
+        if (vigente) setPeriodos(datos)
+      })
+      .catch(() => {
+        if (vigente) setPeriodos([])
+      })
 
     return () => {
-        vigente = false 
+      vigente = false
     }
-    }, [filtros, consultaLista])
+  }, [filtros.carteraId])
 
-    // Carteras que se muestran segun el tipo elegido.
-    const carterasFiltradas = filtros.tipo ? carteras.filter((cartera) => cartera.tipo === filtros.tipo): carteras
+  // No se muestra el reporte hasta elegir la cartera y un periodo.
+  const periodoListo =
+    filtros.preset === 'personalizado'
+      ? Boolean(filtros.fechaInicio && filtros.fechaFin)
+      : Boolean(filtros.preset)
+  const consultaLista = Boolean(filtros.carteraId) && periodoListo
 
-    // Tipos que si existen en las carteras del usuario.
-    const tiposDisponibles = ORDEN_TIPOS.filter((tipo) => carteras.some((cartera) => cartera.tipo === tipo))
-    
-    const opcionesTipo = [
+  useEffect(() => {
+    if (!consultaLista) return undefined
+
+    let vigente = true
+    obtenerVistaPreviaReporte(construirFiltros(filtros))
+      .then((datos) => {
+        if (!vigente) return
+        setReporte(datos)
+        setError('')
+      })
+      .catch((fallo) => {
+        if (vigente) setError(fallo.message)
+      })
+
+    return () => {
+      vigente = false
+    }
+  }, [filtros, consultaLista])
+
+  let carterasFiltradas = carteras
+  if (filtros.tipo) {
+    carterasFiltradas = carteras.filter((cartera) => cartera.tipo === filtros.tipo)
+  }
+
+  const tiposDisponibles = ORDEN_TIPOS.filter((tipo) =>
+    carteras.some((cartera) => cartera.tipo === tipo),
+  )
+  const opcionesTipo = [
     { valor: '', etiqueta: 'Todos los tipos' },
     ...tiposDisponibles.map((tipo) => ({
-        valor: tipo,
-        etiqueta: ETIQUETAS_TIPO[tipo],
+      valor: tipo,
+      etiqueta: ETIQUETAS_TIPO[tipo],
     })),
-    ]
+  ]
 
-    function cambiarFiltro(campo, valor){
-        setReporte(null)
-        setError('')
+  function cambiarFiltro(campo, valor) {
+    setReporte(null)
+    setError('')
 
-        if (campo === 'carteraId') {
-            setPeriodos([])
+    if (campo === 'tipo' || campo === 'carteraId') {
+      setPeriodos([])
+    }
+
+    setFiltros((actuales) => {
+      if (campo === 'tipo') {
+        return {
+          ...actuales,
+          tipo: valor,
+          carteraId: '',
+          preset: '',
+          fechaInicio: '',
+          fechaFin: '',
         }
+      }
 
-        setFiltros((actuales) => {
-            if (campo === 'tipo') {
-            return {
-                ...actuales,
-                tipo: valor,
-                carteraId: '',
-                preset: '',
-                fechaInicio: '',
-                fechaFin: '',
-            }
+      if (campo === 'carteraId') {
+        const seleccionada = carteras.find(
+          (cartera) => String(cartera.id) === String(valor),
+        )
+
+        return {
+          ...actuales,
+          carteraId: valor,
+          tipo: seleccionada ? seleccionada.tipo : actuales.tipo,
+          preset: '',
+          fechaInicio: '',
+          fechaFin: '',
         }
+      }
 
-        if (campo === 'carteraId') {
-            return {
-                ...actuales,
-                carteraId: valor,
-                preset: '',
-                fechaInicio: '',
-                fechaFin: '',
-            }
-        }
-
-        return { ...actuales, [campo]: valor }
+      return { ...actuales, [campo]: valor }
     })
   }
 
@@ -132,13 +140,13 @@ export default function useReportes(){
     setError('')
 
     try {
-        await descargarReporte(construirFiltros(filtros), formato)
+      await descargarReporte(construirFiltros(filtros), formato)
     } catch (fallo) {
-        setError(fallo.message)
+      setError(fallo.message)
     } finally {
-        setExportando('')
+      setExportando('')
     }
-}
+  }
 
   const cargando = consultaLista && !reporte && !error
 
@@ -154,5 +162,4 @@ export default function useReportes(){
     exportando,
     exportar,
   }
-
 }
