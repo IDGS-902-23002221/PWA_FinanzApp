@@ -1,57 +1,18 @@
 import { useState } from 'react'
-import { Alert, Box, Dialog, DialogActions, DialogContent, Divider, Stack, Typography} from '@mui/material'
+import { Alert, Dialog, DialogActions, DialogContent, Divider, Stack, Typography } from '@mui/material'
 import EstadoTicket from './EstadoTicket.jsx'
 import DialogoTitulo from '../../../components/molecules/DialogoTitulo.jsx'
-import IconoAvatar from '../../../components/atoms/IconoAvatar.jsx'
-import CampoTexto from '../../../components/atoms/CampoTexto.jsx'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import { formatearFecha } from '../../../utils/formato.js'
 import { responderTicket } from '../services/soporteApi.js'
+import ConversacionTicket from './ConversacionTicket.jsx'
+import FormularioRespuestaTicket from './FormularioRespuestaTicket.jsx'
 
 const CERRADOS = ['CERRADO']
 
-function Respuesta({ respuesta}){
-    const autor = respuesta.autor ?? 'Soporte'
-    const fecha = respuesta.fechaCreacion ? formatearFecha(respuesta.fechaCreacion) : ''
-
-    return(
-        <Box
-        sx={{
-            p: 2,
-            border: '1px solid var(--color-borde)',
-            borderRadius: 'var(--radio-md)',
-            backgroundColor: 'var(--color-superficie-suave)',
-        }}
-        >
-            <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', mb: 1 }}>
-                <IconoAvatar
-                iniciales={respuesta.iniciales}
-                nombre={autor}
-                tamano={28}                
-                />
-                <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700 }}>
-                        {autor}
-                    </Typography>
-                    <Typography
-                        variant="caption"
-                        sx={{ color: 'var(--color-texto-terciario)' }}
-                    >
-                        {fecha}
-                    </Typography>
-                </Box>
-            </Stack>
-
-            <Typography variant="body1">{respuesta.mensaje}</Typography>
-        </Box>
-    )
-}
 
 export default function DetalleTicket({ abierto = false, alCerrar, ticket,  alEditar, alEliminar,  alResponder}) {
   const [respuestas, setRespuestas] = useState(ticket?.respuestas ?? [])
-  const [mensaje, setMensaje] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const [errorEnvio, setErrorEnvio] = useState('')
 
   if (!ticket) return null
 
@@ -61,35 +22,6 @@ export default function DetalleTicket({ abierto = false, alCerrar, ticket,  alEd
   const titulo = `#${ticket.idTicket} · ${ticket.asunto}`
   const creado = ticket.fechaCreacion ? `Creado el ${formatearFecha(ticket.fechaCreacion)}` : '' 
   const fechaCierre = ticket.fechaCierre ? ` · Cerrado el ${formatearFecha(ticket.fechaCierre)}` : ''
-
-  async function enviarRespuesta(evento) {
-    evento.preventDefault()
-    const texto = mensaje.trim()
-
-    if (!texto) {
-      setErrorEnvio('Escribe tu respuesta.')
-      return
-    }
-
-    setEnviando(true)
-    setErrorEnvio('')
-
-    try {
-      const respuesta = await responderTicket(ticket.idTicket, texto)
-      setRespuestas((actuales) => [...actuales, respuesta])
-      setMensaje('')
-      alResponder?.()
-    } catch (fallo) {
-      setErrorEnvio(fallo.message)
-    } finally {
-      setEnviando(false)
-    }
-  }
-
-  function cambiarMensaje(evento) {
-    setMensaje(evento.target.value)
-    setErrorEnvio('')
-  }
 
   return (
     <Dialog open={abierto} onClose={alCerrar} fullWidth maxWidth="sm">
@@ -123,46 +55,17 @@ export default function DetalleTicket({ abierto = false, alCerrar, ticket,  alEd
 
           <Typography variant="h3">Conversación</Typography>
 
-          {respuestas.length === 0 ? (
-            <Box
-              sx={{ p: 2, border: '1px dashed var(--color-borde)', borderRadius: 'var(--radio-md)'}}
-            >
-              <Typography variant="body2" sx={{ color: 'var(--color-texto-terciario)' }}
-              >
-                Todavía no hay respuestas para este reporte.
-              </Typography>
-            </Box>
-          ) : (
-            <Stack spacing={1.5}>
-              {respuestas.map((respuesta) => (
-                <Respuesta key={respuesta.idRespuesta} respuesta={respuesta}
-                />
-              ))}
-            </Stack>
-          )}
+          <ConversacionTicket respuestas={respuestas} />
 
           {!cerrado && (
-            <Box component="form" noValidate onSubmit={enviarRespuesta} sx={{ mt: 2 }}>
-              <CampoTexto
-                label="Responder al soporte"
-                size="small"
-                multiline
-                minRows={2}
-                value={mensaje}
-                onChange={cambiarMensaje}
-                disabled={enviando}
-                error={Boolean(errorEnvio)}
-                helperText={errorEnvio}
-              />
-
-              <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 1 }}>
-                <BotonAccion type="submit" size="small" cargando={enviando} textoCargando="Enviando..." disabled={!mensaje.trim()}
-                >
-                  Responder
-                </BotonAccion>
-              </Box>
-            </Box>
-          )}
+            <FormularioRespuestaTicket
+                alEnviar={async (texto) => {
+                    const respuesta = await responderTicket(ticket.idTicket, texto)
+                    setRespuestas((actuales) => [...actuales, respuesta])
+                }}
+                alEnviado={alResponder}
+            />
+            )}
         </Stack>
       </DialogContent>
 
