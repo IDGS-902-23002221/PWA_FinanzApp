@@ -21,13 +21,6 @@ export async function listarTickets({ estado, categoria, prioridad, responsable,
     return data
 }
 
-// Lista trabajadores activos para asignar.
-export async function listarTrabajadores({ pagina = 1, porPagina = 100 } = {}) {
-    const params = new URLSearchParams({ pagina: String(pagina), porPagina: String(porPagina) })
-    const { data, paginacion } = await clienteHttp.get(`/admin/trabajadores?${params.toString()}`)
-    return { trabajadores: data?.trabajadores ?? [], paginacion }
-}
-
 // Cambia categoria o prioridad de un ticket.
 export async function catalogarTicket(idTicket, { categoria, prioridad } = {}) {
     const cuerpo = {}
