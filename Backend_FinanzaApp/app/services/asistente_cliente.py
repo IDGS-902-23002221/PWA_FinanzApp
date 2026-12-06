@@ -76,7 +76,7 @@ def completar(instrucciones, historial, herramientas, sesion, al_fragmento=None)
             if flujo:
                 return _leer_flujo(respuesta, al_fragmento)
             return _a_chat(respuesta.json())
-        except Exception as error:
+        except (requests.RequestException, ValueError) as error:
             bitacora.warning(
                 "No se pudo contactar al asistente (intento %s): %s", intento + 1, error
             )
@@ -136,7 +136,7 @@ def completar_vision(instrucciones, texto, imagen, sesion):
                 return None
             datos = _a_chat(respuesta.json())
             return (datos or {}).get("contenido") or None
-        except Exception as error:
+        except (requests.RequestException, ValueError) as error:
             bitacora.warning(
                 "No se pudo analizar la imagen (intento %s): %s", intento + 1, error
             )
