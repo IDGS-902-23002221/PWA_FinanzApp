@@ -158,6 +158,9 @@ def _responder(hilo, texto, usuario_id):
             {"mensajeId": propuesta_id, "resumen": detalle, "estado": "pendiente"},
         )
 
+    if "cartera" in minusculas:
+        return _responder_carteras()
+
     monto = _extraer_monto(texto)
     if monto:
         tipo = "gasto" if _es_gasto(minusculas) else "ingreso"
@@ -180,6 +183,26 @@ def _responder(hilo, texto, usuario_id):
         "guiarte con tus carteras y reportes, y anotar gastos o ingresos "
         "para guardarlos con tu confirmación.",
     )
+
+
+def _responder_carteras():
+    from app.services import cartera_service
+
+    payload, status = cartera_service.listar(estado="ACTIVA")
+    if status != 200 or not payload.get("ok"):
+        return _mensaje(
+            "asistente",
+            payload.get("mensaje") or "No pude consultar tus carteras.",
+        )
+    carteras = payload.get("data") or []
+    if not carteras:
+        return _mensaje(
+            "asistente",
+            "No tienes carteras activas. Crea una en la pantalla Carteras.",
+        )
+    nombres = ", ".join(f"{c['nombre']} ({c['tipo']})" for c in carteras)
+    etiqueta = "cartera activa" if len(carteras) == 1 else "carteras activas"
+    return _mensaje("asistente", f"Tienes {len(carteras)} {etiqueta}: {nombres}.")
 
 
 def _ejecutar(usuario_id, propuesta):

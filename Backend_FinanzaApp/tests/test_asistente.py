@@ -72,3 +72,33 @@ def test_propuesta_expirada():
     respuesta, status = asistente_service.confirmar(1, propuesta["mensajeId"], True)
     assert status == 409
     assert respuesta["ok"] is False
+
+
+def test_conversar_responde_carteras_activas(monkeypatch):
+    import app.services.cartera_service as cartera_service
+
+    monkeypatch.setattr(
+        cartera_service,
+        "listar",
+        lambda estado="ACTIVA": (
+            {"ok": True, "data": [{"nombre": "Hogar", "tipo": "HOGAR"}]},
+            200,
+        ),
+    )
+    payload, status = asistente_service.conversar(9, "¿Qué carteras tengo activas?")
+    assert status == 200
+    assert "Hogar" in payload["data"]["contenido"]
+    assert payload["data"]["propuesta"] is None
+
+
+def test_conversar_sin_carteras_activas(monkeypatch):
+    import app.services.cartera_service as cartera_service
+
+    monkeypatch.setattr(
+        cartera_service,
+        "listar",
+        lambda estado="ACTIVA": ({"ok": True, "data": []}, 200),
+    )
+    payload, status = asistente_service.conversar(9, "qué carteras tengo")
+    assert status == 200
+    assert "No tienes carteras activas" in payload["data"]["contenido"]
