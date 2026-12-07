@@ -26,6 +26,7 @@ import BuzonComentarios from '../features/comentarios/pages/BuzonComentarios.jsx
 import { ROLES } from '../utils/constants.js'
 import MisTickets from '../features/soporte/pages/MisTickets.jsx'
 import Tickets from '../features/admin/pages/Tickets.jsx'
+import Trabajadores from '../features/trabajadores/pages/Trabajadores.jsx'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
             element: <PanelLayout />,
             children: [
               { path: '/admin', element: <InicioAdmin /> },
+              { path: '/admin/trabajadores', element: <Trabajadores /> },
               { path: '/admin/monitoreo', element: <MonitoreoAdmin /> },
               { path: '/admin/comentarios', element: <BuzonComentarios /> },
             ],

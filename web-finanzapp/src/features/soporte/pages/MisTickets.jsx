@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { Alert, Dialog, DialogActions, DialogContent, DialogContentText, Pagination, Snackbar, Stack, Typography} from '@mui/material'
+import { Alert, Pagination, Snackbar, Stack, Typography } from '@mui/material'
 import EncabezadoPagina from '../../../components/organisms/EncabezadoPagina.jsx'
 import Cargando from '../../../components/molecules/Cargando.jsx'
 import EstadoVacio from '../../../components/molecules/EstadoVacio.jsx'
-import DialogoTitulo from '../../../components/molecules/DialogoTitulo.jsx'
 import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
-import FormularioTicket from '../components/FormularioTicket.jsx'
 import DetalleTicket from '../components/DetalleTicket.jsx'
 import DialogoEditarTicket from '../components/DialogoEditarTicket.jsx'
+import DialogoEliminarTicket from '../components/DialogoEliminarTicket.jsx'
+import DialogoNuevoTicket from '../components/DialogoNuevoTicket.jsx'
 import FiltrosTicketsCliente from '../components/FiltrosTicketsCliente.jsx'
 import ItemTicket from '../components/ItemTicket.jsx'
 import useMisTickets from '../hooks/useMisTickets.js'
@@ -159,15 +159,11 @@ export default function MisTickets(){
                 )}
             </Tarjeta>
 
-            <Dialog open={formularioAbierto} onClose={() => setFormularioAbierto(false)} fullWidth maxWidth="sm"
-            >
-                <DialogoTitulo alCerrar={() => setFormularioAbierto(false)}>
-                    Nuevo reporte
-                </DialogoTitulo>
-                <DialogContent dividers>
-                    <FormularioTicket alCrear={alCrear} />
-                </DialogContent>
-            </Dialog>
+            <DialogoNuevoTicket
+                abierto={formularioAbierto}
+                alCerrar={() => setFormularioAbierto(false)}
+                alCrear={alCrear}
+            />
 
             <DetalleTicket key={seleccionado?.idTicket} abierto={Boolean(seleccionado)} alCerrar={() => setSeleccionado(null)} ticket={seleccionado} alEditar={abrirEdicion} alEliminar={setBorrando} alResponder={recargar}
             />
@@ -180,42 +176,15 @@ export default function MisTickets(){
                 alGuardar={alGuardarEdicion}
             />
 
-            <Dialog
-                open={Boolean(borrando)}
-                onClose={() => (eliminando ? null : setBorrando(null))}
-                maxWidth="xs"
-                fullWidth
-            >
-                <DialogoTitulo alCerrar={() => setBorrando(null)}>
-                    Eliminar reporte
-                </DialogoTitulo>
-                
-                <DialogContent>
-                    <DialogContentText>
-                        ¿Seguro que quieres eliminar el reporte #{borrando?.idTicket}? Esta
-                        acción no se puede deshacer.
-                    </DialogContentText>
-                </DialogContent>
-
-                <DialogActions>
-                    <BotonAccion
-                        variant="text"
-                        onClick={() => setBorrando(null)}
-                        disabled={eliminando}
-                    >
-                        Cancelar
-                    </BotonAccion>
-
-                    <BotonAccion
-                        color="error"
-                        onClick={confirmarBorrado}
-                        cargando={eliminando}
-                        textoCargando="Eliminando..."
-                    >
-                        Eliminar
-                    </BotonAccion>
-                </DialogActions>
-            </Dialog>
+            <DialogoEliminarTicket
+                abierto={Boolean(borrando)}
+                ticket={borrando}
+                eliminando={eliminando}
+                alCerrar={() => {
+                    if (!eliminando) setBorrando(null)
+                }}
+                alConfirmar={confirmarBorrado}
+            />
 
             <Snackbar
                 open={Boolean(aviso)}
