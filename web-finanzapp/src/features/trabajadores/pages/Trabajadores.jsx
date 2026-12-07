@@ -10,8 +10,8 @@ import { sxBotonCompacto, sxBotonPrimario } from '../../../styles/estilosBotones
 import DialogoTrabajador from '../components/DialogoTrabajador.jsx'
 import DialogoEliminarTrabajador from '../components/DialogoEliminarTrabajador.jsx'
 import useTrabajadoresAdmin from '../hooks/useTrabajadoresAdmin.js'
+import { ESTADOS_TRABAJADOR, ETIQUETAS_ROL } from '../constantes.js'
 
-const ESTADOS_TRABAJADOR = { ACTIVO: 'Activo', INACTIVO: 'Inactivo'}
 
 function estiloBoton(color) {
     return {
@@ -86,6 +86,7 @@ export default function Trabajadores(){
                     {trabajadores.map((trabajador) => {
                         const tickets = trabajador.tickets ?? []
                         const estado = ESTADOS_TRABAJADOR[trabajador.estatus] ?? trabajador.estatus
+                        const rol = ETIQUETAS_ROL[trabajador.rolGlobal] ?? trabajador.rolGlobal
                         const activo = trabajador.estatus === 'ACTIVO'
                         const tieneTickets = tickets.length > 0
 
@@ -121,6 +122,15 @@ export default function Trabajadores(){
                                             backgroundColor: activo ? 'var(--color-resuelto-fondo)' : 'var(--color-superficie-suave)',
                                             color: activo ? 'var(--color-resuelto)' : 'var(--color-texto-secundario)',
                                             fontWeight: 700,
+                                        }}
+                                        />
+                                        <Chip
+                                        size="small"
+                                        label={rol}
+                                        sx={{
+                                            backgroundColor: 'var(--color-superficie-suave)',
+                                            color: 'var(--color-texto-secundario)',
+                                            fontWeight: 600,
                                         }}
                                         />
                                         <BotonAccion
