@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import useMonitoreoAdmin from '../hooks/useMonitoreoAdmin.js'
 import TarjetaIndicador from '../../../components/ui/TarjetaIndicador.jsx'
 import EncabezadoPagina from '../../../components/organisms/EncabezadoPagina.jsx'
@@ -20,13 +20,45 @@ function minutosDesde(iso) {
 }
 
 function colorEstatus(estatus) {
-  if (estatus >= 500) return 'var(--color-error, #b3261e)'
-  if (estatus >= 400) return 'var(--color-advertencia, #b26a00)'
-  return 'var(--color-primario)'
+  if (estatus >= 500 && estatus < 600) return 'var(--color-error)'
+  if (estatus >= 400 && estatus < 500) return 'var(--color-alerta)'
+  if (estatus >= 200 && estatus < 300) return 'var(--color-resuelto)'
+  return 'var(--color-texto-secundario)'
+}
+
+const ESTILOS_METODO = {
+  GET: { color: 'var(--color-info)', fondo: 'var(--color-proceso-fondo)' },
+  POST: { color: 'var(--color-resuelto)', fondo: 'var(--color-resuelto-fondo)' },
+  PUT: { color: 'var(--color-pendiente)', fondo: 'var(--color-pendiente-fondo)' },
+  PATCH: { color: 'var(--color-primario)', fondo: 'var(--color-superficie-suave)' },
+  DELETE: { color: 'var(--color-error)', fondo: 'var(--color-peligro-fondo)' },
+}
+
+function MetodoSolicitud({ metodo }) {
+  const estilo = ESTILOS_METODO[metodo] ?? {
+    color: 'var(--color-texto-secundario)',
+    fondo: 'var(--color-superficie-suave)',
+  }
+
+  return (
+    <Chip
+      size="small"
+      label={metodo}
+      sx={{
+        height: 24,
+        fontWeight: 700,
+        color: estilo.color,
+        backgroundColor: estilo.fondo,
+      }}
+    />
+  )
 }
 
 export default function MonitoreoAdmin() {
   const { registros, kpis, cargando, exportando, error, cargar, exportar } = useMonitoreoAdmin()
+  const registrosVisibles = registros.filter(
+    (registro) => registro.metodo?.toUpperCase() !== 'OPTIONS',
+  )
   const minutosSinRegistros = minutosDesde(kpis?.ultimoRegistroEn)
   const datosDetenidos = minutosSinRegistros !== null && minutosSinRegistros > ULTIMO_REGISTRO_MINUTOS
 
@@ -55,8 +87,8 @@ export default function MonitoreoAdmin() {
       )}
       {cargando ? (
         <Cargando variante="tabla" columnas={6} filas={4} />
-      ) : registros.length === 0 ? (
-        <Alert severity="info">Todavía no hay registros de acceso. Se guardan con cada petición al servicio.</Alert>
+      ) : registrosVisibles.length === 0 ? (
+        <Alert severity="info">No hay solicitudes de API para mostrar.</Alert>
       ) : (
         <Paper elevation={0} sx={{ border: '1px solid var(--color-borde)', overflow: 'auto' }}>
           <Table size="small" sx={{ minWidth: 720 }}>
@@ -72,13 +104,13 @@ export default function MonitoreoAdmin() {
             </TableHead>
             <TableBody>
               {cargando && <FilasTablaCargando filas={4} columnas={6} />}
-              {registros.map((registro, indice) => (
+              {registrosVisibles.map((registro, indice) => (
                 <TableRow key={`${registro.fechaHora}-${indice}`}>
                   <TableCell>{formatearFecha(registro.fechaHora)}</TableCell>
                   <TableCell>
                     <Typography component="span" sx={{ fontWeight: 700, color: colorEstatus(registro.estatus) }}>{registro.estatus}</Typography>
                   </TableCell>
-                  <TableCell>{registro.metodo}</TableCell>
+                  <TableCell><MetodoSolicitud metodo={registro.metodo} /></TableCell>
                   <TableCell>{registro.ruta}</TableCell>
                   <TableCell>{registro.usuario}</TableCell>
                   <TableCell align="right">{registro.duracionMs} ms</TableCell>
