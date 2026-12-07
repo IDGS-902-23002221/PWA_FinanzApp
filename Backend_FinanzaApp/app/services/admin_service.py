@@ -75,7 +75,7 @@ def metricas(forzar=False):
     return respuesta
 
 
-def listar_trabajadores(pagina="1", por_pagina="20"):
+def listar_trabajadores(pagina="1", por_pagina="20", estado="ACTIVO"):
     if current_user.rolGlobal not in {"ADMIN", "TRABAJADOR"}:
         return {
             "ok": False,
@@ -89,10 +89,17 @@ def listar_trabajadores(pagina="1", por_pagina="20"):
     if error:
         return {"ok": False, "mensaje": error}, 400
 
-    filtro = (
-        Usuario.rolGlobal.in_(("ADMIN", "TRABAJADOR")),
-        Usuario.estado == "ACTIVO",
-    )
+    estado = (estado or "ACTIVO").strip().upper()
+    if estado not in {"ACTIVO", "INACTIVO", "TODOS"}:
+        return {
+            "ok": False,
+            "mensaje": "El filtro estado no es válido.",
+        }, 400
+
+    filtro = [Usuario.rolGlobal.in_(("ADMIN", "TRABAJADOR"))]
+
+    if estado != "TODOS":
+        filtro.append(Usuario.estado == estado)
 
     try:
         total = db.session.execute(
@@ -255,14 +262,7 @@ def eliminar_trabajador(id_trabajador):
         )
         .values(esActual=False, fechaFin=ahora)
     )
-    db.session.execute(
-        db.update(SesionUsuario)
-        .where(
-            SesionUsuario.usuarioId == trabajador.idUsuario,
-            SesionUsuario.fechaRevocacion.is_(None),
-        )
-        .values(fechaRevocacion=ahora)
-    )
+    _revocar_sesiones(trabajador.idUsuario, ahora)
     try:
         db.session.commit()
     except SQLAlchemyError:
@@ -281,6 +281,62 @@ def eliminar_trabajador(id_trabajador):
         "mensaje": "Trabajador dado de baja. Sus tickets quedaron sin asignar.",
     }, 200
 
+def reactivar_trabajador(id_trabajador):
+    if current_user.rolGlobal != "ADMIN":
+        return {
+            "ok": False,
+            "mensaje": "Solo un administrador puede reactivar trabajadores.",
+        }, 403
+
+    trabajador, error = _buscar_trabajador(id_trabajador)
+    if error:
+        return error
+
+    if trabajador.rolGlobal != "TRABAJADOR":
+        return {
+            "ok": False,
+            "mensaje": "Solo se pueden reactivar trabajadores.",
+        }, 400
+
+    if trabajador.estado == "ACTIVO":
+        return {
+            "ok": False,
+            "mensaje": "El trabajador ya está activo.",
+        }, 409
+
+    if trabajador.estado != "INACTIVO":
+        return {
+            "ok": False,
+            "mensaje": "Solo se pueden reactivar trabajadores inactivos.",
+        }, 409
+
+    ahora = seguridad.ahora_utc()
+    temporal = _contrasenia_temporal()
+
+    trabajador.estado = "ACTIVO"
+    trabajador.contrasenia = generate_password_hash(temporal)
+    trabajador.debeCambiarContrasenia = True
+    trabajador.fechaActualizacion = ahora
+
+    _revocar_sesiones(trabajador.idUsuario, ahora)
+
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {
+            "ok": False,
+            "mensaje": "No se pudo reactivar al trabajador.",
+        }, 503
+
+    return {
+        "ok": True,
+        "data": {
+            "trabajador": _serializar_trabajador(trabajador),
+            "contraseniaTemporal": temporal,
+        },
+        "mensaje": "Trabajador reactivado. Comparte la contraseña temporal.",
+    }, 200
 
 def _buscar_trabajador(id_trabajador):
     trabajador = db.session.get(Usuario, id_trabajador)
@@ -370,3 +426,13 @@ def _resumen_tickets(conteos):
 
 def _contrasenia_temporal():
     return f"Fin{secrets.randbelow(900000) + 100000}Tmp"
+
+def _revocar_sesiones(usuario_id, ahora):
+    db.session.execute(
+        db.update(SesionUsuario)
+        .where(
+            SesionUsuario.usuarioId == usuario_id,
+            SesionUsuario.fechaRevocacion.is_(None),
+        )
+        .values(fechaRevocacion=ahora)
+    )
