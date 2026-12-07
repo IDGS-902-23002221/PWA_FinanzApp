@@ -55,7 +55,7 @@ export async function obtenerMetricas() {
   return data
 }
 
-export async function obtenerRegistros(limite = 200) {
+export async function obtenerRegistros(limite = 1000) {
   const { data } = await clienteHttp.get(`/monitoreo/registros?limite=${limite}`)
   return data
 }

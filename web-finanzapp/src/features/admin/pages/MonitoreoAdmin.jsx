@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Chip, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import useMonitoreoAdmin from '../hooks/useMonitoreoAdmin.js'
 import TarjetaIndicador from '../../../components/ui/TarjetaIndicador.jsx'
@@ -11,6 +12,7 @@ function formatearFecha(iso) {
 
 const SLO_DISPONIBILIDAD = 99
 const ULTIMO_REGISTRO_MINUTOS = 15
+const FILAS_POR_TANDA = 50
 
 function minutosDesde(iso) {
   if (!iso) return null
@@ -56,17 +58,37 @@ function MetodoSolicitud({ metodo }) {
 
 export default function MonitoreoAdmin() {
   const { registros, kpis, cargando, exportando, error, cargar, exportar } = useMonitoreoAdmin()
+  const [visibles, setVisibles] = useState(FILAS_POR_TANDA)
+  const fin = useRef(null)
   const registrosVisibles = registros.filter(
     (registro) => registro.metodo?.toUpperCase() !== 'OPTIONS',
   )
+  const totalFilas = registrosVisibles.length
   const minutosSinRegistros = minutosDesde(kpis?.ultimoRegistroEn)
   const datosDetenidos = minutosSinRegistros !== null && minutosSinRegistros > ULTIMO_REGISTRO_MINUTOS
+
+  useEffect(() => {
+    const nodo = fin.current
+    if (!nodo || visibles >= totalFilas) return
+    const observador = new IntersectionObserver(([entrada]) => {
+      if (entrada.isIntersecting) {
+        setVisibles((actual) => Math.min(actual + FILAS_POR_TANDA, totalFilas))
+      }
+    })
+    observador.observe(nodo)
+    return () => observador.disconnect()
+  }, [visibles, totalFilas])
+
+  function actualizar() {
+    setVisibles(FILAS_POR_TANDA)
+    cargar()
+  }
 
   return (
     <Stack spacing={3}>
       <EncabezadoPagina titulo="Monitoreo" descripcion="Registros reales de acceso: quién entró, a qué ruta, con qué estatus y a qué hora.">
         <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
-          <Button variant="outlined" onClick={cargar} disabled={cargando}>Actualizar</Button>
+          <Button variant="outlined" onClick={actualizar} disabled={cargando}>Actualizar</Button>
           <Button variant="contained" onClick={exportar} disabled={exportando}>{exportando ? 'Exportando…' : 'Exportar CSV (1000)'}</Button>
         </Stack>
       </EncabezadoPagina>
@@ -104,7 +126,7 @@ export default function MonitoreoAdmin() {
             </TableHead>
             <TableBody>
               {cargando && <FilasTablaCargando filas={4} columnas={6} />}
-              {registrosVisibles.map((registro, indice) => (
+              {registrosVisibles.slice(0, visibles).map((registro, indice) => (
                 <TableRow key={`${registro.fechaHora}-${indice}`}>
                   <TableCell>{formatearFecha(registro.fechaHora)}</TableCell>
                   <TableCell>
@@ -118,6 +140,13 @@ export default function MonitoreoAdmin() {
               ))}
             </TableBody>
           </Table>
+          {visibles < totalFilas && (
+            <Box ref={fin} sx={{ py: 1, textAlign: 'center' }}>
+              <Typography sx={{ fontSize: '0.75rem', color: 'var(--color-texto-terciario)' }}>
+                Mostrando {visibles} de {totalFilas}
+              </Typography>
+            </Box>
+          )}
         </Paper>
       )}
     </Stack>
