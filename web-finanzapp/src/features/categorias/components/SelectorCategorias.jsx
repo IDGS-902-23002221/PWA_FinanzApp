@@ -5,7 +5,9 @@ import useSelectorCategorias from '../hooks/useSelectorCategorias.js'
 function SelectorCategorias({ idCartera, tipo, value, onChange, required = false }) {
   const { opciones, cargando, creando, error, filtrarCategorias, crearAlVuelo } =
     useSelectorCategorias(idCartera, tipo)
-  const seleccionada = opciones.find((opcion) => opcion.idCategoria === value) ?? null
+  const seleccionada = opciones.find(
+    (opcion) => String(opcion.idCategoria) === String(value),
+  ) ?? null
 
   const cambiar = async (_evento, opcion) => {
     if (!opcion) {
@@ -30,7 +32,9 @@ function SelectorCategorias({ idCartera, tipo, value, onChange, required = false
         loading={cargando || creando}
         filterOptions={filtrarCategorias}
         getOptionLabel={(opcion) => opcion.nombre}
-        isOptionEqualToValue={(opcion, valor) => opcion.idCategoria === valor.idCategoria}
+        isOptionEqualToValue={(opcion, valor) =>
+          String(opcion.idCategoria) === String(valor.idCategoria)
+        }
         noOptionsText="Escribe para crear una categoría"
         renderOption={(props, opcion) => {
           const { key, ...otros } = props
