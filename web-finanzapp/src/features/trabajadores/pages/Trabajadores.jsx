@@ -6,12 +6,23 @@ import EstadoVacio from '../../../components/molecules/EstadoVacio.jsx'
 import Tarjeta from '../../../components/ui/Tarjeta.jsx'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import { IconoMas, IconoPersonas } from '../../../components/ui/Iconos.jsx'
-import { sxBotonCompacto } from '../../../styles/estilosBotones.js'
+import { sxBotonCompacto, sxBotonPrimario } from '../../../styles/estilosBotones.js'
 import DialogoTrabajador from '../components/DialogoTrabajador.jsx'
 import DialogoEliminarTrabajador from '../components/DialogoEliminarTrabajador.jsx'
 import useTrabajadoresAdmin from '../hooks/useTrabajadoresAdmin.js'
 
 const ESTADOS_TRABAJADOR = { ACTIVO: 'Activo', INACTIVO: 'Inactivo'}
+
+function estiloBoton(color) {
+    return {
+        ...sxBotonCompacto,
+        color,
+        backgroundColor: `color-mix(in srgb, ${color} 10%, transparent)`,
+        '&:hover': {
+            backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)`,
+        },
+    }
+}
 
 export default function Trabajadores(){
     const {
@@ -42,7 +53,7 @@ export default function Trabajadores(){
                 size="small"
                 startIcon={<IconoMas sx={{ fontSize: 16 }} />}
                 onClick={() => setEditor({ trabajador: null })}
-                sx={sxBotonCompacto}
+                sx={sxBotonPrimario}
                 >
                     Nuevo trabajador
                 </BotonAccion>
@@ -75,6 +86,8 @@ export default function Trabajadores(){
                     {trabajadores.map((trabajador) => {
                         const tickets = trabajador.tickets ?? []
                         const estado = ESTADOS_TRABAJADOR[trabajador.estatus] ?? trabajador.estatus
+                        const activo = trabajador.estatus === 'ACTIVO'
+                        const tieneTickets = tickets.length > 0
 
                         let textoTickets = 'Sin tickets asignados'
                         if (tickets.length === 1) textoTickets = '1 ticket asignado'
@@ -105,8 +118,8 @@ export default function Trabajadores(){
                                         size="small"
                                         label={estado}
                                         sx={{
-                                            backgroundColor: 'var(--color-superficie-suave)',
-                                            color: 'var(--color-texto-secundario)',
+                                            backgroundColor: activo ? 'var(--color-resuelto-fondo)' : 'var(--color-superficie-suave)',
+                                            color: activo ? 'var(--color-resuelto)' : 'var(--color-texto-secundario)',
                                             fontWeight: 700,
                                         }}
                                         />
@@ -114,7 +127,7 @@ export default function Trabajadores(){
                                         size="small"
                                         variant="text"
                                         onClick={() => setEditor({ trabajador })}
-                                        sx={sxBotonCompacto}
+                                        sx={estiloBoton('var(--color-info)')}
                                         >
                                             Editar
                                         </BotonAccion>
@@ -124,7 +137,13 @@ export default function Trabajadores(){
                                         color="error"
                                         disabled={trabajador.estatus === 'INACTIVO'}
                                         onClick={() => setPorEliminar(trabajador)}
-                                        sx={sxBotonCompacto}
+                                        sx={{
+                                            ...estiloBoton('var(--color-error)'),
+                                            '&.Mui-disabled': {
+                                                color: 'var(--color-texto-terciario)',
+                                                backgroundColor: 'var(--color-superficie-suave)',
+                                            },
+                                        }}
                                         >
                                             Dar de baja
                                         </BotonAccion>
@@ -136,8 +155,8 @@ export default function Trabajadores(){
                                     size="small"
                                     label={textoTickets}
                                     sx={{
-                                        backgroundColor: 'var(--color-superficie-suave)',
-                                        color: 'var(--color-texto-secundario)',
+                                        backgroundColor: tieneTickets ? 'var(--color-resuelto-fondo)' : 'var(--color-superficie-suave)',
+                                        color: tieneTickets ? 'var(--color-resuelto)' : 'var(--color-texto-secundario)',
                                         fontWeight: 600,
                                     }}
                                     />
