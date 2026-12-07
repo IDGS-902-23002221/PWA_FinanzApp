@@ -5,6 +5,7 @@ import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import { useAuth } from '../../../hooks/useAuth.js'
 import { asignarTicket, catalogarTicket, cerrarTicket } from '../services/adminApi.js'
 import { ROLES } from '../../../utils/constants.js'
+import { COLORES_ROL, ETIQUETAS_ROL } from '../../trabajadores/constantes.js'
 
 // opciones que acepta el backend
 export const CATEGORIAS = {
@@ -200,14 +201,31 @@ export default function AccionesTicketAdmin({
                                 disabled={cargandoTrabajadores || asignando}
                             >
                                 <MenuItem value="">Selecciona un trabajador</MenuItem>
-                                {trabajadores.map((trabajador) => (
-                                    <MenuItem
-                                        key={trabajador.idUsuario}
-                                        value={String(trabajador.idUsuario)}
-                                    >
-                                        {trabajador.nombre}
-                                    </MenuItem>
-                                ))}
+                                {trabajadores.map((trabajador) => {
+                                    const rol = ETIQUETAS_ROL[trabajador.rolGlobal] ?? trabajador.rolGlobal
+                                    const colorRol = COLORES_ROL[trabajador.rolGlobal] ?? 'var(--color-texto-secundario)'
+
+                                    return (
+                                        <MenuItem
+                                            key={trabajador.idUsuario}
+                                            value={String(trabajador.idUsuario)}
+                                        >
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                                <span>{trabajador.nombre}</span>
+                                                <Box
+                                                    component="span"
+                                                    sx={{
+                                                        color: colorRol,
+                                                        fontWeight: 700,
+                                                        fontSize: '0.75rem',
+                                                    }}
+                                                >
+                                                    · {rol}
+                                                </Box>
+                                            </Box>
+                                        </MenuItem>
+                                    )
+                                })}
                             </CampoTexto>
                         </Box>
 

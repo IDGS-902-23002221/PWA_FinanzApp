@@ -1,6 +1,7 @@
 import { Box, MenuItem, Stack, Typography } from '@mui/material'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import CampoTexto from '../../../components/atoms/CampoTexto.jsx'
+import { COLORES_ROL, ETIQUETAS_ROL } from '../../trabajadores/constantes.js'
 
 // Estados que acepta el backend.
 const ESTADOS = {
@@ -98,11 +99,31 @@ export default function FiltrosTicketsAdmin({ filtros,trabajadores, cargandoTrab
                 >
                     <MenuItem value="">Todos</MenuItem>
                     <MenuItem value="0">Sin asignar</MenuItem>
-                    {trabajadores.map((trabajador) => (
-                        <MenuItem key={trabajador.idUsuario} value={String(trabajador.idUsuario)}>
-                            {trabajador.nombre}
-                        </MenuItem>
-                    ))}
+                    {trabajadores.map((trabajador) => {
+                        const rol = ETIQUETAS_ROL[trabajador.rolGlobal] ?? trabajador.rolGlobal
+                        const colorRol = COLORES_ROL[trabajador.rolGlobal] ?? 'var(--color-texto-secundario)'
+
+                        return (
+                            <MenuItem
+                                key={trabajador.idUsuario}
+                                value={String(trabajador.idUsuario)}
+                            >
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                                    <span>{trabajador.nombre}</span>
+                                    <Box
+                                        component="span"
+                                        sx={{
+                                            color: colorRol,
+                                            fontWeight: 700,
+                                            fontSize: '0.75rem',
+                                        }}
+                                    >
+                                        · {rol}
+                                    </Box>
+                                </Box>
+                            </MenuItem>
+                        )
+                    })}
                 </CampoTexto>
             </Box>
 
