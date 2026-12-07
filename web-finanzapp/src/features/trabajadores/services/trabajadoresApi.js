@@ -13,11 +13,12 @@ function normalizarTrabajador(datos) {
 }
 
 // lista trabajadores activos con sus tickets asignados
-export async function listarTrabajadores({ pagina =1, porPagina = 10} = {}) {
+export async function listarTrabajadores({ pagina =1, porPagina = 10, estado = 'ACTIVO'} = {}) {
     
     const params = new URLSearchParams({
         pagina: String(pagina),
         porPagina: String(porPagina),
+        estado
     })
 
     const { data, paginacion } = await clienteHttp.get(`/admin/trabajadores?${params.toString()}`)
@@ -44,4 +45,11 @@ export async function editarTrabajador(idUsuario, datos) {
 // baja logica
 export async function eliminarTrabajador(idUsuario) {
     await clienteHttp.delete(`/admin/trabajadores/${idUsuario}`)
+}
+
+// reactiva un trabajador inactivo
+export async function activarTrabajador(idUsuario) {
+    const { data } = await clienteHttp.post(`/admin/trabajadores/${idUsuario}/activar`, {})
+
+    return data
 }
