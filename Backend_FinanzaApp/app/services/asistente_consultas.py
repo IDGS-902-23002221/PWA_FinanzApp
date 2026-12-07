@@ -1,6 +1,7 @@
 """Herramientas de lectura del asistente: consultar, reporte y calcular."""
 
 import ast
+from datetime import date, timedelta
 
 from app.services import asistente_resolver as resolver
 from app.services import asistente_herramientas as herramientas
@@ -47,23 +48,65 @@ def reporte(args):
     if error:
         return None, error
 
+    desde = args.get("desde")
+    hasta = args.get("hasta")
+    periodo = args.get("periodo")
+    if periodo and not desde and not hasta:
+        desde, hasta = _rango_de_periodo(periodo)
+
     payload, status = reporte_service.vista_previa(
         cartera_id=str(cartera_id),
         tipo=args.get("tipo"),
-        fecha_inicio=args.get("desde"),
-        fecha_fin=args.get("hasta"),
+        fecha_inicio=desde,
+        fecha_fin=hasta,
     )
     if status != 200:
         return None, payload.get("mensaje") or "No pude generar el reporte."
 
+    datos = payload.get("data") or {}
+    indicadores = datos.get("indicadores") or {}
+    etiquetas = (
+        ("totalIngresos", "Ingresos"),
+        ("totalGastos", "Gastos"),
+        ("ahorro", "Ahorro"),
+        ("movimientos", "Movimientos"),
+    )
     partes = []
-    for clave, valor in (payload.get("data") or {}).items():
-        if isinstance(valor, (int, float)):
-            partes.append(f"{clave}: ${valor:,.2f}")
-        elif isinstance(valor, str) and len(valor) < 60:
-            partes.append(f"{clave}: {valor}")
-    detalle = "; ".join(partes[:12]) or "Reporte generado sin indicadores."
-    return Propuesta("Reporte", detalle), None
+    for clave, etiqueta in etiquetas:
+        valor = indicadores.get(clave)
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+            continue
+        if clave == "movimientos":
+            partes.append(f"{etiqueta}: {int(valor)}")
+        else:
+            partes.append(f"{etiqueta}: ${valor:,.2f}")
+
+    gastos = ((datos.get("graficas") or {}).get("gastosPorCategoria")) or []
+    if gastos:
+        top = ", ".join(
+            f"{fila.get('categoria') or 'Sin categoría'} ${float(fila.get('monto') or 0):,.2f}"
+            for fila in gastos[:3]
+        )
+        partes.append(f"Gastos por categoría (top): {top}")
+
+    if not partes:
+        return Propuesta("Reporte", "Sin movimientos en ese periodo."), None
+    return Propuesta("Reporte", "; ".join(partes)), None
+
+
+def _rango_de_periodo(periodo):
+    """Convierte 'aaaa-MM' en (primer día, último día) del mes."""
+    texto = str(periodo).strip()
+    try:
+        anio, mes = (int(parte) for parte in texto.split("-")[:2])
+        inicio = date(anio, mes, 1)
+    except (TypeError, ValueError):
+        return None, None
+    if mes == 12:
+        siguiente = date(anio + 1, 1, 1)
+    else:
+        siguiente = date(anio, mes + 1, 1)
+    return inicio.isoformat(), (siguiente - timedelta(days=1)).isoformat()
 
 
 def calcular(args):

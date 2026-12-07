@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MENSAJES_PARA_SUGERIR_CHAT_NUEVO, HILO_GUARDADO } from '../constants.js'
+import { MENSAJES_PARA_SUGERIR_CHAT_NUEVO, HILO_GUARDADO } from '../constantes/constants.js'
 import {
   analizarTicket,
   confirmarPropuesta,
