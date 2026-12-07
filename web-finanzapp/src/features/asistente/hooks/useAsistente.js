@@ -5,7 +5,6 @@ import {
   confirmarPropuesta,
   eliminarHilo,
   enviarFlujo,
-  enviarMensaje,
   listarHilos,
   obtenerHistorial,
 } from '../services/asistenteApi.js'
@@ -130,6 +129,7 @@ export default function useAsistente({ onNuevoChat } = {}) {
     setTexto('')
     setAviso('')
     setEnviando(true)
+    const idsPrevios = new Set(hilos.map((hilo) => hilo.id))
     const provisional = `local-${Date.now()}-a`
     setMensajes((actual) => [
       ...actual,
@@ -158,18 +158,17 @@ export default function useAsistente({ onNuevoChat } = {}) {
     }
 
     if (!respuesta && !acumulado) {
-      // Si un proxy corta el flujo, se pide la respuesta completa.
-      try {
-        respuesta = await enviarMensaje(limpio, hiloId)
-      } catch (fallo) {
-        corte = fallo.message
-      }
-    }
-
-    if (!respuesta) {
+      // El servidor ya guardó el mensaje y creó el hilo antes de llamar al
+      // modelo: se recarga desde la base en vez de reenviar, que creaba un
+      // segundo hilo con el mismo texto.
       setAviso(corte || 'No se pudo completar la respuesta.')
-      setTexto(limpio)
-      setMensajes((actual) => actual.filter((m) => !String(m.id).startsWith('local-')))
+      const lista = await cargarHilos()
+      const id = hiloId ?? lista.find((hilo) => !idsPrevios.has(hilo.id))?.id
+      if (id) await abrirHilo(id)
+      else {
+        setTexto(limpio)
+        setMensajes((actual) => actual.filter((m) => !String(m.id).startsWith('local-')))
+      }
       setEnviando(false)
       return
     }
