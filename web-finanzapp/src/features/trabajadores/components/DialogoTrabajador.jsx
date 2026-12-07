@@ -95,7 +95,9 @@ export default function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) 
                     size="small"
                     required
                     label="Correo"
-                    type="email"
+                    type="text"
+                    autoComplete="email"
+                    slotProps={{ htmlInput: { inputMode: 'email' } }}
                     value={formulario.correo}
                     onChange={actualizar('correo')}
                     error={Boolean(errores.correo)}
