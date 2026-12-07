@@ -7,3 +7,8 @@ export const COLORES_ROL = {
     ADMIN: 'var(--color-primario)',
     TRABAJADOR: 'var(--color-info)',
 }
+
+export const ESTADOS_TRABAJADOR = {
+    ACTIVO: 'Activo',
+    INACTIVO: 'Inactivo',
+}
