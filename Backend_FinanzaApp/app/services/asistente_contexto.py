@@ -5,12 +5,9 @@ import sys
 import time
 from datetime import timedelta
 
-from sqlalchemy.exc import SQLAlchemyError
-
 from app.extensions import db
-from app.models import HiloAsistente, MensajeAsistente
+from app.models import Cartera, HiloAsistente, MensajeAsistente, MiembroCartera
 from app.services import asistente_negocio as negocio
-from app.services import cartera_service
 from app.utils import seguridad
 
 bitacora = logging.getLogger("finanzapp.asistente")
@@ -20,7 +17,7 @@ if not bitacora.handlers:
     bitacora.addHandler(_manejador)
 bitacora.setLevel(logging.INFO)
 
-_CATALOGOS = {"texto": "", "expira": 0.0}
+_CATALOGOS = {}
 
 
 def instrucciones(nombre, usuario_id):
@@ -86,31 +83,43 @@ LO QUE NO HACÉS (el backend también lo bloquea):
 - Si piden algo fuera de FinanzApp, negalo amable y volvé a las finanzas.
 
 CATÁLOGOS VIGENTES:
-{catalogos()}
+{catalogos(usuario_id)}
 
 MEMORIA RECIENTE (acciones confirmadas por este usuario):
 {memoria(usuario_id)}
 """
 
 
-def catalogos():
+def catalogos(usuario_id=None):
     ahora = time.time()
-    if _CATALOGOS["expira"] > ahora:
-        return _CATALOGOS["texto"]
+    clave = usuario_id or 0
+    guardado = _CATALOGOS.get(clave)
+    if guardado and guardado["expira"] > ahora:
+        return guardado["texto"]
     try:
-        payload, status = cartera_service.listar(estado="ACTIVA")
-    except SQLAlchemyError:
+        filas = (
+            db.session.execute(
+                db.select(Cartera.nombre, Cartera.tipo)
+                .join(MiembroCartera, MiembroCartera.carteraId == Cartera.idCartera)
+                .where(
+                    MiembroCartera.usuarioId == usuario_id,
+                    MiembroCartera.estado == "ACTIVO",
+                    Cartera.estado == "ACTIVA",
+                )
+                .order_by(Cartera.fechaCreacion.desc())
+                .limit(20)
+            ).all()
+            if usuario_id is not None
+            else []
+        )
+    except Exception:
         bitacora.exception("No se pudieron leer las carteras para el catálogo")
         return "Sin catálogo disponible."
 
-    if status != 200:
-        return "Sin catálogo disponible."
-    lineas = [
-        f"- {item['nombre']} ({item['tipo']})" for item in payload.get("data") or []
-    ]
+    lineas = [f"- {nombre} ({tipo})" for nombre, tipo in filas]
     texto = "Carteras activas:\n" + ("\n".join(lineas) if lineas else "Sin carteras.")
     texto += "\nSi falta una, buscala con consultar antes de crearla."
-    _CATALOGOS.update(texto=texto, expira=ahora + 60)
+    _CATALOGOS[clave] = {"texto": texto, "expira": ahora + 60}
     return texto
 
 

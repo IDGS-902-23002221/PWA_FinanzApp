@@ -22,7 +22,8 @@ def _app():
 def _contexto_estable(monkeypatch):
     # Evita depender del JWT y de la BD solo para armar las instrucciones.
     monkeypatch.setattr(
-        "app.services.asistente_contexto.catalogos", lambda: "Carteras de prueba."
+        "app.services.asistente_contexto.catalogos",
+        lambda _usuario=None: "Carteras de prueba.",
     )
     monkeypatch.setattr(
         "app.services.asistente_contexto.memoria", lambda _usuario: "Sin acciones."
