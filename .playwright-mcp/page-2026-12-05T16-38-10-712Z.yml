@@ -1,0 +1,54 @@
+- generic [ref=f1e3]:
+  - complementary [ref=f1e4]:
+    - link [ref=f1e5] [cursor=pointer]:
+      - /url: /
+      - paragraph [ref=f1e7]: FinanzApp
+    - generic [ref=f1e8]:
+      - paragraph [ref=f1e9]: Las cuentas claras también se ven bien
+      - list [ref=f1e10]:
+        - listitem [ref=f1e11]:
+          - paragraph [ref=f1e15]: Carteras ilimitadas para hogar, viajes y eventos
+        - listitem [ref=f1e16]:
+          - paragraph [ref=f1e20]: Invitaciones con código QR y clave única
+        - listitem [ref=f1e21]:
+          - paragraph [ref=f1e25]: Estadísticas de gasto por categoría y por mes
+        - listitem [ref=f1e26]:
+          - paragraph [ref=f1e30]: Cierre de cartera con balance y liquidación sugerida
+    - paragraph [ref=f1e31]: Proyecto integrador · Universidad Tecnológica de León · IDGS1002
+  - main [ref=f1e32]:
+    - generic [ref=f1e33]:
+      - link "Volver al inicio" [ref=f1e34] [cursor=pointer]:
+        - /url: /
+      - heading "Inicia sesión" [level=1] [ref=f1e37]
+      - paragraph [ref=f1e38]: Accede al panel web para consultar tus carteras, estadísticas y balances.
+      - alert [ref=f1e60]:
+        - generic [ref=f1e64]: No pudimos iniciar sesión. Revisa tu conexión e intenta de nuevo.
+      - generic [ref=f1e39]:
+        - generic [ref=f1e40]:
+          - generic [ref=f1e41]:
+            - generic [ref=f1e65]:
+              - text: Correo electrónico
+              - generic [aria-hidden] [ref=f1e66]: "*"
+            - generic [ref=f1e42]:
+              - textbox "Correo electrónico" [ref=f1e43]: playtest1796488668@test.com
+              - group [aria-hidden]:
+                - generic: Correo electrónico *
+          - generic [ref=f1e44]:
+            - generic [ref=f1e67]:
+              - text: Contraseña
+              - generic [aria-hidden] [ref=f1e68]: "*"
+            - generic [ref=f1e45]:
+              - textbox "Contraseña" [ref=f1e46]: Test1234!
+              - button "Mostrar contraseña" [ref=f1e48] [cursor=pointer]
+              - group [aria-hidden]:
+                - generic: Contraseña *
+        - generic [ref=f1e51]:
+          - link "¿Olvidaste tu contraseña?" [ref=f1e52] [cursor=pointer]:
+            - /url: /recuperar
+          - link "¿Desactivaste tu cuenta?" [ref=f1e53] [cursor=pointer]:
+            - /url: /reactivar
+        - button "Iniciar sesión" [ref=f1e54] [cursor=pointer]
+      - paragraph [ref=f1e58]:
+        - text: ¿Aún no tienes cuenta?
+        - link "Regístrate gratis" [ref=f1e59] [cursor=pointer]:
+          - /url: /registro

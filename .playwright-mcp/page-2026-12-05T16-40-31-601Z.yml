@@ -1,0 +1,120 @@
+- generic [ref=f4e3]:
+  - complementary [ref=f4e4]:
+    - paragraph [ref=f4e7]: FinanzApp
+    - navigation "Navegación principal" [ref=f4e8]:
+      - generic [ref=f4e9]:
+        - paragraph [ref=f4e10]: Principal
+        - list [ref=f4e11]:
+          - listitem [ref=f4e12]:
+            - link "Carteras" [ref=f4e13] [cursor=pointer]:
+              - /url: /carteras
+      - generic [ref=f4e15]:
+        - paragraph [ref=f4e16]: Cuenta
+        - list [ref=f4e17]:
+          - listitem [ref=f4e18]:
+            - link "Ajustes" [ref=f4e19] [cursor=pointer]:
+              - /url: /ajustes
+    - generic [ref=f4e21]:
+      - link "EQ Editado Qa Test playtest1796488668@test.com" [ref=f4e22] [cursor=pointer]:
+        - /url: /ajustes
+        - generic [ref=f4e23]: EQ
+        - generic [ref=f4e24]:
+          - paragraph [ref=f4e25]: Editado Qa Test
+          - paragraph [ref=f4e26]: playtest1796488668@test.com
+      - button [ref=f4e27] [cursor=pointer]
+  - main [ref=f4e31]:
+    - generic [ref=f4e33]:
+      - generic [ref=f4e34]:
+        - heading "Ajustes" [level=1] [ref=f4e35]
+        - paragraph [ref=f4e36]: Actualiza tus datos, tu contraseña y tus preferencias de la cuenta.
+      - generic [ref=f4e37]:
+        - generic [ref=f4e38]:
+          - generic [ref=f4e39]:
+            - generic [ref=f4e40]: EQ
+            - generic [ref=f4e41]:
+              - paragraph [ref=f4e42]: Perfil
+              - paragraph [ref=f4e43]: Tu nombre y contacto se reflejan en toda la app.
+          - generic [ref=f4e45]:
+            - generic [ref=f4e46]:
+              - generic [ref=f4e47]:
+                - generic [ref=f4e48]:
+                  - text: Nombre
+                  - generic [aria-hidden] [ref=f4e49]: "*"
+                - generic [ref=f4e50]:
+                  - textbox "Nombre" [ref=f4e51]: Editado
+                  - group [aria-hidden]:
+                    - generic: Nombre *
+              - generic [ref=f4e52]:
+                - generic [ref=f4e53]: Primer apellido
+                - generic [ref=f4e54]:
+                  - textbox "Primer apellido" [ref=f4e55]: Qa
+                  - group [aria-hidden]:
+                    - generic: Primer apellido
+              - generic [ref=f4e56]:
+                - generic [ref=f4e57]: Segundo apellido
+                - generic [ref=f4e58]:
+                  - textbox "Segundo apellido" [ref=f4e59]: Test
+                  - group [aria-hidden]:
+                    - generic: Segundo apellido
+              - generic [ref=f4e60]:
+                - generic [ref=f4e61]: Correo electrónico
+                - generic [ref=f4e62]:
+                  - textbox "Correo electrónico" [ref=f4e63]: playtest1796488668@test.com
+                  - group [aria-hidden]:
+                    - generic: Correo electrónico
+                - paragraph [ref=f4e64]: El correo no se puede cambiar desde Ajustes.
+            - generic [ref=f4e66]:
+              - paragraph [ref=f4e67]: Fecha de registro
+              - paragraph [ref=f4e68]: 05/12/2026
+            - button "Guardar cambios" [disabled]
+        - generic [ref=f4e69]:
+          - paragraph [ref=f4e70]: Preferencias
+          - paragraph [ref=f4e71]: Tema y avisos
+          - generic [ref=f4e72]:
+            - generic [ref=f4e73]:
+              - generic [ref=f4e74]:
+                - generic:
+                  - switch "Modo oscuro" [disabled]
+              - generic [ref=f4e76]: Modo oscuro
+            - separator [ref=f4e77]
+            - paragraph [ref=f4e78]: Avisos
+            - progressbar "Cargando avisos" [ref=f4e80]
+        - generic [ref=f4e83]:
+          - paragraph [ref=f4e84]: Seguridad
+          - paragraph [ref=f4e85]: La contraseña se pide para confirmar que eres tú.
+          - generic [ref=f4e87]:
+            - generic [ref=f4e88]:
+              - generic:
+                - text: Contraseña actual
+                - generic [aria-hidden]: "*"
+              - generic [ref=f4e89]:
+                - textbox "Contraseña actual" [ref=f4e90]
+                - button "Mostrar contraseña" [ref=f4e92] [cursor=pointer]
+                - group [aria-hidden]:
+                  - generic: Contraseña actual *
+            - generic [ref=f4e95]:
+              - generic [ref=f4e96]:
+                - generic:
+                  - text: Nueva contraseña
+                  - generic [aria-hidden]: "*"
+                - generic [ref=f4e97]:
+                  - textbox "Nueva contraseña" [ref=f4e98]
+                  - button "Mostrar contraseña" [ref=f4e100] [cursor=pointer]
+                  - group [aria-hidden]:
+                    - generic: Nueva contraseña *
+              - generic [ref=f4e103]:
+                - generic:
+                  - text: Confirmar contraseña
+                  - generic [aria-hidden]: "*"
+                - generic [ref=f4e104]:
+                  - textbox "Confirmar contraseña" [ref=f4e105]
+                  - button "Mostrar contraseña" [ref=f4e107] [cursor=pointer]
+                  - group [aria-hidden]:
+                    - generic: Confirmar contraseña *
+            - button [ref=f4e110] [cursor=pointer]
+        - generic [ref=f4e114]:
+          - paragraph [ref=f4e115]: Zona de riesgo
+          - paragraph [ref=f4e116]: Revisa el efecto sobre tu cuenta y las carteras de las que eres propietario.
+          - generic [ref=f4e117]:
+            - paragraph [ref=f4e119]: Al desactivar tu cuenta, tus carteras propias se inactivan y tus colaboradores perderán el acceso. Tus transacciones se conservan.
+            - button "Desactivar cuenta" [ref=f4e120] [cursor=pointer]

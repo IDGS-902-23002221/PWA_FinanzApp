@@ -22,6 +22,7 @@ export default function useAsistente({ onNuevoChat } = {}) {
   const [voz, setVoz] = useState(false)
   const reconocimiento = useRef(null)
   const pidiendoPermiso = useRef(false)
+  const enviandoRef = useRef(false)
   const confirmandoRef = useRef(false)
   const sugerirNuevoChat = mensajes.length >= MENSAJES_PARA_SUGERIR_CHAT_NUEVO
 
@@ -120,7 +121,8 @@ export default function useAsistente({ onNuevoChat } = {}) {
   async function enviar(evento) {
     evento?.preventDefault()
     const limpio = texto.trim()
-    if (!limpio || enviando) return
+    if (!limpio || enviandoRef.current) return
+    enviandoRef.current = true
     if (!navigator.onLine) {
       setAviso('Sin conexión: el asistente necesita internet.')
       return
@@ -157,19 +159,27 @@ export default function useAsistente({ onNuevoChat } = {}) {
       corte = fallo.message
     }
 
-    if (!respuesta && !acumulado) {
+    if (!respuesta) {
       // El servidor ya guardó el mensaje y creó el hilo antes de llamar al
       // modelo: se recarga desde la base en vez de reenviar, que creaba un
       // segundo hilo con el mismo texto.
-      setAviso(corte || 'No se pudo completar la respuesta.')
+      setAviso(corte || 'La respuesta llegó incompleta. Revisa lo recibido y reintenta.')
       const lista = await cargarHilos()
       const id = hiloId ?? lista.find((hilo) => !idsPrevios.has(hilo.id))?.id
-      if (id) await abrirHilo(id)
-      else {
+      if (id) {
+        await abrirHilo(id)
+        if (acumulado) {
+          setMensajes((actual) => [
+            ...actual,
+            { id: `local-${Date.now()}-parcial`, rol: 'asistente', contenido: acumulado },
+          ])
+        }
+      } else {
         setTexto(limpio)
         setMensajes((actual) => actual.filter((m) => !String(m.id).startsWith('local-')))
       }
       setEnviando(false)
+      enviandoRef.current = false
       return
     }
 
@@ -179,6 +189,7 @@ export default function useAsistente({ onNuevoChat } = {}) {
       respuesta,
     ])
     setEnviando(false)
+    enviandoRef.current = false
     fijarHilo(respuesta)
     setHilos(await listarHilos())
     hablar(respuesta.contenido)

@@ -1,0 +1,3 @@
+[     218ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=eb70a2fd:15805
+[   62844ms] [ERROR] Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:5173/src/features/admin/components/TablaTicketsAdmin.jsx?t=1796239636200:1
+[   62845ms] [ERROR] [vite] Failed to reload /src/features/admin/components/TablaTicketsAdmin.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:357

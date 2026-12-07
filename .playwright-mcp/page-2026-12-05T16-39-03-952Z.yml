@@ -1,0 +1,47 @@
+- generic [ref=f3e60]:
+  - complementary [ref=f3e61]:
+    - paragraph [ref=f3e64]: FinanzApp
+    - navigation "Navegación principal" [ref=f3e65]:
+      - generic [ref=f3e66]:
+        - paragraph [ref=f3e67]: Principal
+        - list [ref=f3e68]:
+          - listitem [ref=f3e69]:
+            - link "Carteras" [ref=f3e70] [cursor=pointer]:
+              - /url: /carteras
+      - generic [ref=f3e72]:
+        - paragraph [ref=f3e73]: Cuenta
+        - list [ref=f3e74]:
+          - listitem [ref=f3e75]:
+            - link "Ajustes" [ref=f3e76] [cursor=pointer]:
+              - /url: /ajustes
+    - generic [ref=f3e78]:
+      - link "TQ TestPlay Qa Test playtest1796488668@test.com" [ref=f3e79] [cursor=pointer]:
+        - /url: /ajustes
+        - generic [ref=f3e80]: TQ
+        - generic [ref=f3e81]:
+          - paragraph [ref=f3e82]: TestPlay Qa Test
+          - paragraph [ref=f3e83]: playtest1796488668@test.com
+      - button [ref=f3e84] [cursor=pointer]
+  - main [ref=f3e88]:
+    - generic [ref=f3e90]:
+      - generic [ref=f3e91]:
+        - generic [ref=f3e92]:
+          - heading "Carteras" [level=1] [ref=f3e93]
+          - paragraph [ref=f3e94]: Administra las carteras que creaste y consulta aquellas en las que participas como contribuyente.
+        - button [ref=f3e96] [cursor=pointer]
+      - generic [ref=f3e100]:
+        - button [ref=f3e101] [cursor=pointer]
+        - button [ref=f3e105] [cursor=pointer]
+      - generic [ref=f3e109]:
+        - generic [ref=f3e110]:
+          - button "Todas" [ref=f3e111] [cursor=pointer]
+          - button [ref=f3e112] [cursor=pointer]
+          - button [ref=f3e116] [cursor=pointer]
+          - button [ref=f3e120] [cursor=pointer]
+          - button [ref=f3e124] [cursor=pointer]
+        - generic [ref=f3e127]:
+          - button [ref=f3e128] [cursor=pointer]
+          - button [ref=f3e132] [cursor=pointer]
+          - generic [ref=f3e137]:
+            - textbox "Buscar cartera…" [ref=f3e141]
+            - group [aria-hidden]

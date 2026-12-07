@@ -1,0 +1,52 @@
+- generic [ref=f77e78]:
+  - complementary [ref=f77e79]:
+    - paragraph [ref=f77e82]: FinanzApp
+    - navigation [ref=f77e83]:
+      - generic [ref=f77e84]:
+        - paragraph [ref=f77e85]: Principal
+        - list [ref=f77e86]:
+          - listitem [ref=f77e87]:
+            - link "Carteras" [ref=f77e88] [cursor=pointer]:
+              - /url: /carteras
+          - listitem [ref=f77e90]:
+            - link "Reportes" [ref=f77e91] [cursor=pointer]:
+              - /url: /reportes
+          - listitem [ref=f77e93]:
+            - link "Soporte" [ref=f77e94] [cursor=pointer]:
+              - /url: /soporte
+      - generic [ref=f77e96]:
+        - paragraph [ref=f77e97]: Cuenta
+        - list [ref=f77e98]:
+          - listitem [ref=f77e99]:
+            - link "Ajustes" [ref=f77e100] [cursor=pointer]:
+              - /url: /ajustes
+    - generic [ref=f77e102]:
+      - link "S Soporte Prueba pw.soporte@finanzapp.test" [ref=f77e103] [cursor=pointer]:
+        - /url: /ajustes
+        - generic [ref=f77e104]: S
+        - generic [ref=f77e105]:
+          - paragraph [ref=f77e106]: Soporte Prueba
+          - paragraph [ref=f77e107]: pw.soporte@finanzapp.test
+      - button [ref=f77e108] [cursor=pointer]
+  - generic [ref=f77e114]:
+    - generic [ref=f77e115]:
+      - generic [ref=f77e116]:
+        - heading "Carteras" [level=1] [ref=f77e117]
+        - paragraph [ref=f77e118]: Administra las carteras que creaste y consulta aquellas en las que participas como contribuyente.
+      - button [ref=f77e120] [cursor=pointer]
+    - generic [ref=f77e124]:
+      - button [ref=f77e125] [cursor=pointer]
+      - button [ref=f77e129] [cursor=pointer]
+    - generic [ref=f77e133]:
+      - generic [ref=f77e134]:
+        - button "Todas" [ref=f77e135] [cursor=pointer]
+        - button [ref=f77e136] [cursor=pointer]
+        - button [ref=f77e140] [cursor=pointer]
+        - button [ref=f77e144] [cursor=pointer]
+        - button [ref=f77e148] [cursor=pointer]
+      - generic [ref=f77e151]:
+        - button [ref=f77e152] [cursor=pointer]
+        - button [ref=f77e156] [cursor=pointer]
+        - generic [ref=f77e161]:
+          - textbox "Buscar cartera…" [ref=f77e165]
+          - group [aria-hidden]

@@ -1,0 +1,28 @@
+- generic [ref=e64]:
+  - complementary [ref=e65]:
+    - paragraph [ref=e68]: FinanzApp
+    - navigation "Navegación principal" [ref=e69]:
+      - generic [ref=e70]:
+        - paragraph [ref=e71]: Principal
+        - list [ref=e72]:
+          - listitem [ref=e73]:
+            - link "Inicio" [ref=e74] [cursor=pointer]:
+              - /url: /admin
+          - listitem [ref=e76]:
+            - link "Monitoreo" [ref=e77] [cursor=pointer]:
+              - /url: /admin/monitoreo
+      - generic [ref=e79]:
+        - paragraph [ref=e80]: Cuenta
+        - list [ref=e81]:
+          - listitem [ref=e82]:
+            - link "Ajustes" [ref=e83] [cursor=pointer]:
+              - /url: /ajustes
+    - generic [ref=e85]:
+      - link "AL Admin Local Test admin.local@test.com" [ref=e86] [cursor=pointer]:
+        - /url: /ajustes
+        - generic [ref=e87]: AL
+        - generic [ref=e88]:
+          - paragraph [ref=e89]: Admin Local Test
+          - paragraph [ref=e90]: admin.local@test.com
+      - button [ref=e91] [cursor=pointer]
+  - main [ref=e95]

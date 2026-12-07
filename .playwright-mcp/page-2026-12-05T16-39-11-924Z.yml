@@ -1,0 +1,127 @@
+- generic [ref=f3e180]:
+  - complementary [ref=f3e181]:
+    - paragraph [ref=f3e184]: FinanzApp
+    - navigation "Navegación principal" [ref=f3e185]:
+      - generic [ref=f3e186]:
+        - paragraph [ref=f3e187]: Principal
+        - list [ref=f3e188]:
+          - listitem [ref=f3e189]:
+            - link "Carteras" [ref=f3e190] [cursor=pointer]:
+              - /url: /carteras
+      - generic [ref=f3e192]:
+        - paragraph [ref=f3e193]: Cuenta
+        - list [ref=f3e194]:
+          - listitem [ref=f3e195]:
+            - link "Ajustes" [ref=f3e196] [cursor=pointer]:
+              - /url: /ajustes
+    - generic [ref=f3e198]:
+      - link "TQ TestPlay Qa Test playtest1796488668@test.com" [ref=f3e199] [cursor=pointer]:
+        - /url: /ajustes
+        - generic [ref=f3e200]: TQ
+        - generic [ref=f3e201]:
+          - paragraph [ref=f3e202]: TestPlay Qa Test
+          - paragraph [ref=f3e203]: playtest1796488668@test.com
+      - button [ref=f3e204] [cursor=pointer]
+  - main [ref=f3e208]:
+    - generic [ref=f3e210]:
+      - generic [ref=f3e211]:
+        - heading "Ajustes" [level=1] [ref=f3e212]
+        - paragraph [ref=f3e213]: Actualiza tus datos, tu contraseña y tus preferencias de la cuenta.
+      - generic [ref=f3e214]:
+        - generic [ref=f3e215]:
+          - generic [ref=f3e216]:
+            - generic [ref=f3e217]: TQ
+            - generic [ref=f3e218]:
+              - paragraph [ref=f3e219]: Perfil
+              - paragraph [ref=f3e220]: Tu nombre y contacto se reflejan en toda la app.
+          - generic [ref=f3e222]:
+            - generic [ref=f3e223]:
+              - generic [ref=f3e224]:
+                - generic [ref=f3e225]:
+                  - text: Nombre
+                  - generic [aria-hidden] [ref=f3e226]: "*"
+                - generic [ref=f3e227]:
+                  - textbox "Nombre" [ref=f3e228]: TestPlay
+                  - group [aria-hidden]:
+                    - generic: Nombre *
+              - generic [ref=f3e229]:
+                - generic [ref=f3e230]: Primer apellido
+                - generic [ref=f3e231]:
+                  - textbox "Primer apellido" [ref=f3e232]: Qa
+                  - group [aria-hidden]:
+                    - generic: Primer apellido
+              - generic [ref=f3e233]:
+                - generic [ref=f3e234]: Segundo apellido
+                - generic [ref=f3e235]:
+                  - textbox "Segundo apellido" [ref=f3e236]: Test
+                  - group [aria-hidden]:
+                    - generic: Segundo apellido
+              - generic [ref=f3e237]:
+                - generic [ref=f3e238]: Correo electrónico
+                - generic [ref=f3e239]:
+                  - textbox "Correo electrónico" [ref=f3e240]: playtest1796488668@test.com
+                  - group [aria-hidden]:
+                    - generic: Correo electrónico
+                - paragraph [ref=f3e241]: El correo no se puede cambiar desde Ajustes.
+            - generic [ref=f3e243]:
+              - paragraph [ref=f3e244]: Fecha de registro
+              - paragraph [ref=f3e245]: 05/12/2026
+            - button "Guardar cambios" [disabled]
+        - generic [ref=f3e246]:
+          - paragraph [ref=f3e247]: Preferencias
+          - paragraph [ref=f3e248]: Tema y avisos
+          - generic [ref=f3e249]:
+            - generic [ref=f3e250] [cursor=pointer]:
+              - switch "Modo oscuro" [ref=f3e253]
+              - generic [ref=f3e256]: Modo oscuro
+            - separator [ref=f3e257]
+            - paragraph [ref=f3e258]: Avisos
+            - generic [ref=f3e259]:
+              - generic [ref=f3e260] [cursor=pointer]:
+                - switch "Movimientos en cartera" [checked] [ref=f3e263]
+                - generic [ref=f3e266]: Movimientos en cartera
+              - generic [ref=f3e267] [cursor=pointer]:
+                - switch "Recordatorios del sistema" [checked] [ref=f3e270]
+                - generic [ref=f3e273]: Recordatorios del sistema
+              - generic [ref=f3e274] [cursor=pointer]:
+                - switch "Recordatorios de pagos recurrentes" [checked] [ref=f3e277]
+                - generic [ref=f3e280]: Recordatorios de pagos recurrentes
+        - generic [ref=f3e281]:
+          - paragraph [ref=f3e282]: Seguridad
+          - paragraph [ref=f3e283]: La contraseña se pide para confirmar que eres tú.
+          - generic [ref=f3e285]:
+            - generic [ref=f3e286]:
+              - generic:
+                - text: Contraseña actual
+                - generic [aria-hidden]: "*"
+              - generic [ref=f3e287]:
+                - textbox "Contraseña actual" [ref=f3e288]
+                - button "Mostrar contraseña" [ref=f3e290] [cursor=pointer]
+                - group [aria-hidden]:
+                  - generic: Contraseña actual *
+            - generic [ref=f3e293]:
+              - generic [ref=f3e294]:
+                - generic:
+                  - text: Nueva contraseña
+                  - generic [aria-hidden]: "*"
+                - generic [ref=f3e295]:
+                  - textbox "Nueva contraseña" [ref=f3e296]
+                  - button "Mostrar contraseña" [ref=f3e298] [cursor=pointer]
+                  - group [aria-hidden]:
+                    - generic: Nueva contraseña *
+              - generic [ref=f3e301]:
+                - generic:
+                  - text: Confirmar contraseña
+                  - generic [aria-hidden]: "*"
+                - generic [ref=f3e302]:
+                  - textbox "Confirmar contraseña" [ref=f3e303]
+                  - button "Mostrar contraseña" [ref=f3e305] [cursor=pointer]
+                  - group [aria-hidden]:
+                    - generic: Confirmar contraseña *
+            - button [ref=f3e308] [cursor=pointer]
+        - generic [ref=f3e312]:
+          - paragraph [ref=f3e313]: Zona de riesgo
+          - paragraph [ref=f3e314]: Revisa el efecto sobre tu cuenta y las carteras de las que eres propietario.
+          - generic [ref=f3e315]:
+            - paragraph [ref=f3e317]: Al desactivar tu cuenta, tus carteras propias se inactivan y tus colaboradores perderán el acceso. Tus transacciones se conservan.
+            - button "Desactivar cuenta" [ref=f3e318] [cursor=pointer]

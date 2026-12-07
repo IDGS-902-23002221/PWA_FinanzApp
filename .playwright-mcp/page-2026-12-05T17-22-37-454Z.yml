@@ -1,0 +1,52 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - link [ref=e5] [cursor=pointer]:
+      - /url: /
+      - paragraph [ref=e7]: FinanzApp
+    - generic [ref=e8]:
+      - paragraph [ref=e9]: Las cuentas claras también se ven bien
+      - list [ref=e10]:
+        - listitem [ref=e11]:
+          - paragraph [ref=e15]: Carteras ilimitadas para hogar, viajes y eventos
+        - listitem [ref=e16]:
+          - paragraph [ref=e20]: Invitaciones con código QR y clave única
+        - listitem [ref=e21]:
+          - paragraph [ref=e25]: Estadísticas de gasto por categoría y por mes
+        - listitem [ref=e26]:
+          - paragraph [ref=e30]: Cierre de cartera con balance y liquidación sugerida
+    - paragraph [ref=e31]: Proyecto integrador · Universidad Tecnológica de León · IDGS1002
+  - main [ref=e32]:
+    - generic [ref=e33]:
+      - link "Volver al inicio" [ref=e34] [cursor=pointer]:
+        - /url: /
+      - heading "Inicia sesión" [level=1] [ref=e37]
+      - paragraph [ref=e38]: Accede al panel web para consultar tus carteras, estadísticas y balances.
+      - generic [ref=e39]:
+        - generic [ref=e40]:
+          - generic [ref=e41]:
+            - generic:
+              - text: Correo electrónico
+              - generic [aria-hidden]: "*"
+            - generic [ref=e42]:
+              - textbox "Correo electrónico" [ref=e43]
+              - group [aria-hidden]:
+                - generic: Correo electrónico *
+          - generic [ref=e44]:
+            - generic:
+              - text: Contraseña
+              - generic [aria-hidden]: "*"
+            - generic [ref=e45]:
+              - textbox "Contraseña" [ref=e46]
+              - button "Mostrar contraseña" [ref=e48] [cursor=pointer]
+              - group [aria-hidden]:
+                - generic: Contraseña *
+        - generic [ref=e51]:
+          - link "¿Olvidaste tu contraseña?" [ref=e52] [cursor=pointer]:
+            - /url: /recuperar
+          - link "¿Desactivaste tu cuenta?" [ref=e53] [cursor=pointer]:
+            - /url: /reactivar
+        - button "Iniciar sesión" [ref=e54] [cursor=pointer]
+      - paragraph [ref=e58]:
+        - text: ¿Aún no tienes cuenta?
+        - link "Regístrate gratis" [ref=e59] [cursor=pointer]:
+          - /url: /registro

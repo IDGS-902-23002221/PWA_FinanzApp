@@ -1,0 +1,35 @@
+- complementary [ref=f71e79]:
+  - paragraph [ref=f71e82]: FinanzApp
+  - navigation [ref=f71e83]:
+    - generic [ref=f71e84]:
+      - paragraph [ref=f71e85]: Principal
+      - list [ref=f71e86]:
+        - listitem [ref=f71e87]:
+          - link "Inicio" [ref=f71e88] [cursor=pointer]:
+            - /url: /admin
+        - listitem [ref=f71e90]:
+          - link "Trabajadores" [ref=f71e91] [cursor=pointer]:
+            - /url: /admin/trabajadores
+        - listitem [ref=f71e93]:
+          - link "Buzón" [ref=f71e94] [cursor=pointer]:
+            - /url: /admin/comentarios
+        - listitem [ref=f71e96]:
+          - link "Tickets" [ref=f71e97] [cursor=pointer]:
+            - /url: /admin/tickets
+        - listitem [ref=f71e99]:
+          - link "Monitoreo" [ref=f71e100] [cursor=pointer]:
+            - /url: /admin/monitoreo
+    - generic [ref=f71e102]:
+      - paragraph [ref=f71e103]: Cuenta
+      - list [ref=f71e104]:
+        - listitem [ref=f71e105]:
+          - link "Ajustes" [ref=f71e106] [cursor=pointer]:
+            - /url: /ajustes
+  - generic [ref=f71e108]:
+    - link "A Administrador Sistema admin@dominio.com" [ref=f71e109] [cursor=pointer]:
+      - /url: /ajustes
+      - generic [ref=f71e110]: A
+      - generic [ref=f71e111]:
+        - paragraph [ref=f71e112]: Administrador Sistema
+        - paragraph [ref=f71e113]: admin@dominio.com
+    - button [ref=f71e114] [cursor=pointer]
