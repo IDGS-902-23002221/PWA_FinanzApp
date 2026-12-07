@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { actualizarTransaccion, crearTransaccion } from '../services/transaccionesApi.js'
-import { limpiarMonto, validarTransaccion } from '../../carteras/validaciones/validacion.js'
+import { validarTransaccion } from '../validaciones/validacion.js'
+import { limpiarMonto } from '../../../utils/numeros.js'
 import { hoyISO } from '../../../utils/fechas.js'
 
 function valoresIniciales(transaccion) {

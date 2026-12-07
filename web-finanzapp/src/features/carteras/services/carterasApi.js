@@ -1,5 +1,6 @@
 import { clienteHttp } from '../../../services/clienteHttp.js'
 import { formatearFecha } from '../../../utils/formato.js'
+import { admitePeriodo } from '../utils/reglas.js'
 
 const CATEGORIA_POR_TIPO = {
   HOGAR: 'Hogar',
@@ -110,9 +111,6 @@ export async function filtrarCarteras(filtros = {}) {
     `/carteras${query ? `?${query}` : ''}`,
   )
   return { carteras: data.map(aVistaCartera), totales }
-}
-export function admitePeriodo(categoria) {
-  return categoria !== 'Hogar'
 }
 export async function crearCartera({
   nombre,

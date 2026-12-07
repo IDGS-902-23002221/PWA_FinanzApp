@@ -19,7 +19,6 @@ export const ENLACES_PANEL = {
       ruta: PANEL_POR_ROL[ROLES.CLIENTE],
       texto: 'Carteras',
       grupo: 'Principal',
-      exacto: true,
     },
     { ruta: '/reportes', texto: 'Reportes', grupo: 'Principal' },
     { ruta: '/soporte', texto: 'Soporte', grupo: 'Principal' },
@@ -29,9 +28,14 @@ export const ENLACES_PANEL = {
   [ROLES.ADMIN]: [
     {
       ruta: PANEL_POR_ROL[ROLES.ADMIN],
-      texto: 'Inicio',
+      texto: 'Tickets',
       grupo: 'Principal',
       exacto: true,
+    },
+    {
+      ruta: '/admin/trabajadores',
+      texto: 'Trabajadores',
+      grupo: 'Principal',
     },
     {
       ruta: '/admin/monitoreo',
@@ -41,11 +45,6 @@ export const ENLACES_PANEL = {
     {
       ruta: '/admin/comentarios',
       texto: 'Buzón',
-      grupo: 'Principal',
-    },
-    {
-      ruta: '/admin/tickets',
-      texto: 'Tickets',
       grupo: 'Principal',
     },
     ENLACE_ASISTENTE,

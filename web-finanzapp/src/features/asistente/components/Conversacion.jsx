@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Alert, Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
-import { SUGERENCIAS } from '../constants.js'
+import { SUGERENCIAS } from '../constantes/constants.js'
 import BurbujaMensaje from './BurbujaMensaje.jsx'
 import { IconoAsistente } from './IconosAsistente.jsx'
 

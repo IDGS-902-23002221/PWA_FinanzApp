@@ -478,7 +478,7 @@ def validar_monto(valor):
         return None, "El monto debe ser un número."
     if not monto.is_finite() or monto <= 0:
         return None, "El monto debe ser mayor a 0."
-    if monto > Decimal("9999999999.99"):
+    if monto > Decimal("9999999.99"):
         return None, "El monto excede el máximo permitido."
     return monto.quantize(Decimal("0.01")), None
 

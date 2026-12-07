@@ -13,7 +13,7 @@ export default function PestanasDetalleCartera({ categoria, segmento, onCambiar 
   const sinPagos = categoria === 'Viaje' || categoria === 'Evento'
   const esHogar = categoria === 'Hogar'
   const secciones = SECCIONES.filter(
-    (item) => (item.valor !== 'pagos' || !sinPagos) && (item.valor !== 'cierre' || esHogar),
+    (item) => (item.valor !== 'pagos' || !sinPagos) && (item.valor !== 'cierre' || !esHogar),
   )
   const seccion = secciones.some((item) => item.valor === segmento) ? segmento : 'resumen'
 

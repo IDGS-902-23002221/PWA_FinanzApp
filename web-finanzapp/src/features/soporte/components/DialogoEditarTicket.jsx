@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Alert, Dialog, DialogActions, DialogContent, MenuItem, Stack } from '@mui/material'
-import DialogoTitulo from '../../../components/molecules/DialogoTitulo.jsx'
+import { Alert, MenuItem, Stack } from '@mui/material'
+import DialogoBase from '../../../components/organisms/DialogoBase.jsx'
+import { sxBotonCompacto } from '../../../styles/estilosBotones.js'
 import CampoTexto from '../../../components/atoms/CampoTexto.jsx'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import { actualizarTicket } from '../services/soporteApi.js'
@@ -58,14 +59,40 @@ export default function DialogoEditarTicket({ ticket, abierto, alCerrar, alGuard
         }
     }
 
-    return (
-        <Dialog open={abierto} onClose={alCerrar} fullWidth maxWidth="sm">
-            <DialogoTitulo alCerrar={alCerrar}>
-                Editar reporte #{ticket.idTicket}
-            </DialogoTitulo>
+     const acciones = (
+        <>
+            <BotonAccion
+                variant="text"
+                onClick={alCerrar}
+                disabled={guardando}
+                sx={sxBotonCompacto}
+            >
+                Cancelar
+            </BotonAccion>
 
-            <DialogContent dividers>
-                <Stack spacing={2}>
+            <BotonAccion
+                onClick={guardar}
+                disabled={!completo}
+                cargando={guardando}
+                textoCargando="Guardando..."
+                sx={sxBotonCompacto}
+            >
+                Guardar cambios
+            </BotonAccion>
+        </>
+    )
+
+
+    return (
+        <DialogoBase
+            abierto={abierto}
+            onCerrar={alCerrar}
+            titulo={`Editar reporte #${ticket.idTicket}`}
+            maxWidth="sm"
+            dividers
+            acciones={acciones}
+        >
+            <Stack spacing={2}>
                 <CampoTexto
                     label="Asunto"
                     size="small"
@@ -96,30 +123,14 @@ export default function DialogoEditarTicket({ ticket, abierto, alCerrar, alGuard
                     onChange={cambiar('categoria')}
                 >
                     {CATEGORIAS.map((categoria) => (
-                    <MenuItem key={categoria.valor} value={categoria.valor}>
-                        {categoria.texto}
-                    </MenuItem>
+                        <MenuItem key={categoria.valor} value={categoria.valor}>
+                            {categoria.texto}
+                        </MenuItem>
                     ))}
                 </CampoTexto>
 
                 {error && <Alert severity="error">{error}</Alert>}
-                </Stack>
-            </DialogContent>
-
-            <DialogActions>
-                <BotonAccion variant="text" onClick={alCerrar} disabled={guardando}>
-                Cancelar
-                </BotonAccion>
-
-                <BotonAccion
-                onClick={guardar}
-                disabled={!completo}
-                cargando={guardando}
-                textoCargando="Guardando..."
-                >
-                Guardar cambios
-                </BotonAccion>
-            </DialogActions>
-        </Dialog>
+            </Stack>
+        </DialogoBase>
     )
 }

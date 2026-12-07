@@ -37,8 +37,6 @@ export default function Tickets(){
             <EncabezadoPagina titulo="Tickets" descripcion="Gestiona los tickets de soporte y asigna responsables." />
 
             <Stack spacing={1.5}>
-                <Typography variant="h2">Bandeja de tickets</Typography>
-
                 <FiltrosTicketsAdmin
                     filtros={filtros}
                     trabajadores={trabajadores}

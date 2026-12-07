@@ -1,19 +1,36 @@
-# React + Vite
+# FinanzApp Web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Frontend de FinanzApp construido con React, Vite, JavaScript y MUI.
 
-Currently, two official plugins are available:
+## Estructura
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```text
+src/
+├── routes/       # Rutas y protección de sesión/rol
+├── layouts/      # Estructuras compartidas de navegación
+├── components/   # Componentes compartidos de interfaz
+├── context/      # Estado transversal: autenticación y tema
+├── hooks/        # Hooks globales compartidos
+├── services/     # Cliente HTTP común
+├── styles/       # Estilos y tema global
+├── utils/        # Funciones puras compartidas
+└── features/     # Código agrupado por funcionalidad
+```
 
-## React Compiler
+Cada carpeta dentro de `features/` puede contener `pages/`, `components/`, `hooks/`,
+`services/`, `utils/` o `validaciones/` según lo que esa funcionalidad necesite.
+Los componentes compartidos se mantienen en `src/components/`; pueden reutilizarse
+entre features cuando eso reduce duplicación y mantiene una interfaz consistente.
+Las funciones puras de una sola feature se quedan dentro de ella. Las reglas de negocio
+no dependen de servicios HTTP.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Las llamadas HTTP pasan por `src/services/clienteHttp.js`, que adjunta el token y
+maneja la renovación de sesión. Cada feature define sus operaciones de API en su propio
+directorio `services/`.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Comandos
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- `npm run dev`: inicia Vite en modo desarrollo.
+- `npm run build`: genera la versión de producción.
+- `npm run lint`: ejecuta Oxlint.
+- `npm run preview`: sirve localmente la versión generada.

@@ -58,15 +58,13 @@ export default function useSelectorCategorias(idCartera, tipo) {
       const nueva = await crearCategoria(idCartera, { nombre, tipo })
       setOpciones((actuales) => {
         const yaExiste = actuales.some(
-          (opcion) => opcion.idCategoria === nueva.idCategoria,
+          (opcion) => String(opcion.idCategoria) === String(nueva.idCategoria),
         )
 
         if (yaExiste) return actuales
 
         return actuales.concat(nueva)
       })
-      const categorias = await listarCategorias(idCartera, tipo)
-      setOpciones(categorias)
       return nueva.idCategoria
     } catch (err) {
       setError(err.message)

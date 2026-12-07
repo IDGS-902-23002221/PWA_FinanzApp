@@ -8,5 +8,5 @@ export const ROLES = {
 export const PANEL_POR_ROL = {
   [ROLES.CLIENTE]: '/carteras',
   [ROLES.TRABAJADOR]: '/admin/tickets',
-  [ROLES.ADMIN]: '/admin',
+  [ROLES.ADMIN]: '/admin/tickets',
 }
