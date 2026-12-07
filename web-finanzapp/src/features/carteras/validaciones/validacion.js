@@ -1,4 +1,4 @@
-import { admitePeriodo } from '../services/carterasApi.js'
+import { admitePeriodo } from '../utils/reglas.js'
 export const CATEGORIAS_CARTERA = ['Hogar', 'Viaje', 'Evento', 'Otro']
 export function valoresInicialesCartera(cartera) {
   if (!cartera) {
@@ -50,25 +50,4 @@ export function validarCartera({ nombre, categoria, presupuesto, fechaInicio, fe
   }
 
   return errores
-}
-
-export function validarTransaccion({ tipo, monto, fecha, categoriaId }) {
-  const errores = {}
-  const valor = Number(monto)
-
-  if (!monto || Number.isNaN(valor) || valor <= 0) {
-    errores.monto = 'Escribe un monto mayor a 0.'
-  }
-  if (!fecha) errores.fecha = 'Elige la fecha del movimiento.'
-  if (tipo === 'GASTO' && !categoriaId) {
-    errores.categoriaId = 'Elige una categoría para el gasto.'
-  }
-
-  return errores
-}
-
-export function limpiarMonto(valor) {
-  const limpio = valor.replace(/[^0-9.]/g, '')
-  const [entero, ...decimales] = limpio.split('.')
-  return decimales.length > 0 ? `${entero}.${decimales.join('')}` : entero
 }

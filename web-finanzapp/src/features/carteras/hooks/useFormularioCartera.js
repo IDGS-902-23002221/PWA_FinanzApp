@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { crearCartera, editarCartera } from '../services/carterasApi.js'
-import { admitePeriodo } from '../services/carterasApi.js'
-import { limpiarMonto, validarCartera, valoresInicialesCartera } from '../validaciones/validacion.js'
+import { admitePeriodo } from '../utils/reglas.js'
+import { validarCartera, valoresInicialesCartera } from '../validaciones/validacion.js'
+import { limpiarMonto } from '../../../utils/numeros.js'
 
 export default function useFormularioCartera(cartera, onGuardada) {
   const esEdicion = Boolean(cartera)
