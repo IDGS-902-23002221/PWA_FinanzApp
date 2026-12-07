@@ -1,9 +1,10 @@
-import { Alert, Box, Stack, Typography } from '@mui/material'
+import { Alert, Stack } from '@mui/material'
 import BotonAccion from '../../../components/atoms/BotonAccion.jsx'
 import CampoTexto from '../../../components/atoms/CampoTexto.jsx'
 import DialogoBase from '../../../components/organisms/DialogoBase.jsx'
 import useFormularioTrabajador from '../hooks/useFormularioTrabajador.js'
 import { sxBotonCompacto } from '../../../styles/estilosBotones.js'
+import MensajeContraseniaTemporal from './MensajeContraseniaTemporal.jsx'
 
 // dialogo para crear o editar un trabajador
 export default function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) {
@@ -56,22 +57,10 @@ export default function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) 
         acciones={acciones}
         >
             {temporal ? (
-                <Stack spacing={1.5}>
-                    <Alert severity="success">
-                        Trabajador creado. Comparte estos datos con la persona.
-                    </Alert>
-
-                    <Typography variant="body2">
-                        Contraseña temporal:{' '}
-                        <Box component="span" sx={{ fontWeight: 700 }}>
-                            {temporal}
-                        </Box>
-                    </Typography>
-
-                    <Typography variant="body2" sx={{ color: 'var(--color-texto-terciario)' }}>
-                        Se le pedirá cambiarla al iniciar sesión. Cópiala ahora: no se vuelve a mostrar.
-                    </Typography>
-                </Stack>
+                <MensajeContraseniaTemporal
+                    contrasenia={temporal}
+                    mensaje="Trabajador creado. Comparte estos datos con la persona."
+                />
             ) : (
                 <Stack spacing={2} sx={{ pt: 1 }}>
                     <CampoTexto
@@ -106,7 +95,9 @@ export default function DialogoTrabajador({ trabajador, onCerrar, onGuardado }) 
                     size="small"
                     required
                     label="Correo"
-                    type="email"
+                    type="text"
+                    autoComplete="email"
+                    slotProps={{ htmlInput: { inputMode: 'email' } }}
                     value={formulario.correo}
                     onChange={actualizar('correo')}
                     error={Boolean(errores.correo)}

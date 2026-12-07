@@ -10,14 +10,6 @@ export async function obtenerHistorial(hiloId) {
   return data
 }
 
-export async function enviarMensaje(texto, hiloId) {
-  const { data } = await clienteHttp.post('/asistente/mensaje', {
-    texto,
-    hiloId: hiloId ?? null,
-  })
-  return data
-}
-
 export async function analizarTicket(imagen, hiloId, cartera) {
   const { data } = await clienteHttp.post('/asistente/ticket', {
     imagen,

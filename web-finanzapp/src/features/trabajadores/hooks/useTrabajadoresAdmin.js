@@ -10,6 +10,7 @@ export default function useTrabajadoresAdmin() {
     const [cargando, setCargando] = useState(true)
     const [error, setError] = useState('')
     const [recarga, setRecarga] = useState(0)
+    const [estado, setEstado] = useState('ACTIVO')
 
     // carga la pagina actual de trabajadores
     useEffect(() => {
@@ -20,7 +21,7 @@ export default function useTrabajadoresAdmin() {
             setError('')
 
             try {
-                const datos = await listarTrabajadores({ pagina, porPagina: POR_PAGINA })
+                const datos = await listarTrabajadores({ pagina, porPagina: POR_PAGINA,estado })
 
                 if (!vigente) return
 
@@ -50,7 +51,12 @@ export default function useTrabajadoresAdmin() {
         return () => {
             vigente = false
         }
-    }, [pagina, recarga])
+    }, [pagina, recarga, estado])
+
+    function cambiarEstado(nuevoEstado) {
+        setEstado(nuevoEstado)
+        setPagina(1)
+    }
 
     return {
         trabajadores,
@@ -60,5 +66,7 @@ export default function useTrabajadoresAdmin() {
         error,
         setPagina,
         recargar: () => setRecarga((actual) => actual + 1),
+        estado,
+        cambiarEstado
     }
 }
